@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Plans</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body data-page="premium">
+    <main id="page" class="px-6 py-8 max-w-[1180px] mx-auto w-full flex flex-col gap-10">
+
+      <header class="text-center">
+        <span class="chip chip-brand inline-flex items-center gap-1"><i data-lucide="gem" class="w-3 h-3"></i>Plans</span>
+        <h1 class="text-[44px] leading-[48px] font-extrabold tracking-tight mt-4">Pricing built for both <span class="bg-gradient-to-br from-[#1c39bb] to-[#0c184f] bg-clip-text text-transparent">sides</span> of Key.</h1>
+        <p class="text-[15px] text-[#707070] mt-3 max-w-[640px] mx-auto leading-[22px]">Individual builders pay for personal AI utility. Community owners pay to host, scale, and monetize their audience. Annual = 2 months free.</p>
+        <div class="inline-flex bg-[#f5f6f9] rounded-[10px] p-1 mt-6 border border-[#e1e1e1]">
+          <button class="px-4 h-8 rounded-md bg-white shadow-sm text-[13px] font-bold">Monthly</button>
+          <button class="px-4 h-8 text-[13px] font-medium text-[#707070]">Annual · save 17%</button>
+        </div>
+      </header>
+
+      <nav class="flex justify-center gap-2 -mb-2">
+        <a href="#builders" class="btn btn-primary"><i data-lucide="user" class="w-4 h-4"></i>For builders</a>
+        <a href="#communities" class="btn btn-ghost"><i data-lucide="users" class="w-4 h-4"></i>For communities</a>
+      </nav>
+
+      <!-- For builders -->
+      <section id="builders">
+        <div class="text-center mb-6">
+          <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">For builders & members</p>
+          <h2 class="text-[28px] font-extrabold tracking-tight mt-2">Personal Kai. Premium DMs. Real opportunities.</h2>
+          <p class="text-[14px] text-[#707070] mt-2 max-w-[560px] mx-auto">For people who want Kai working for them — finding jobs, drafting intros, surfacing communities, indexing their saved.</p>
+        </div>
+        <div id="builder-plans" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- For communities -->
+      <section id="communities">
+        <div class="text-center mb-6">
+          <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">For community owners</p>
+          <h2 class="text-[28px] font-extrabold tracking-tight mt-2">Host, scale, and monetize your audience.</h2>
+          <p class="text-[14px] text-[#707070] mt-2 max-w-[560px] mx-auto">Subscription tiers + AI credit overages + lower platform fees as you scale.</p>
+        </div>
+        <div id="community-plans" class="grid grid-cols-1 md:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- AI credits -->
+      <section class="card p-7">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">Pay-as-you-go</p>
+            <h2 class="text-[24px] font-extrabold tracking-tight mt-1">AI credits — never surprise-bill.</h2>
+          </div>
+          <button class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>Top up wallet</button>
+        </div>
+        <p class="text-[14px] text-[#404040] max-w-[700px] mb-5 leading-[22px]">Plan quotas are included free. Overages auto-charge from your wallet at <strong>1,000 credits = $10</strong>. Soft cap warning at 80%, hard cap throttle at 100%.</p>
+        <div class="grid md:grid-cols-3 gap-3 mb-5">
+          <div class="card-soft p-4">
+            <p class="text-[11px] uppercase tracking-wide text-[#707070] font-bold">Top-up</p>
+            <p class="text-[24px] font-extrabold tracking-tight mt-1 tabular-nums">1,000 credits</p>
+            <p class="text-[14px] text-[#707070]">= $10</p>
+          </div>
+          <div class="card-soft p-4">
+            <p class="text-[11px] uppercase tracking-wide text-[#707070] font-bold">Kai chat</p>
+            <p class="text-[24px] font-extrabold tracking-tight mt-1 tabular-nums">10 credits</p>
+            <p class="text-[14px] text-[#707070]">per message</p>
+          </div>
+          <div class="card-soft p-4">
+            <p class="text-[11px] uppercase tracking-wide text-[#707070] font-bold">Vector search</p>
+            <p class="text-[24px] font-extrabold tracking-tight mt-1 tabular-nums">0.5 credits</p>
+            <p class="text-[14px] text-[#707070]">per query</p>
+          </div>
+        </div>
+        <details class="text-[13px]">
+          <summary class="cursor-pointer text-[#1c39bb] font-semibold">Full credit pricing table</summary>
+          <table class="w-full mt-3 text-[14px]">
+            <thead class="text-[11px] uppercase text-[#707070]"><tr><th class="text-left py-2">Operation</th><th class="text-left py-2">Credits</th><th class="text-left py-2">Service</th></tr></thead>
+            <tbody class="divide-y divide-[#f2f2f2]">
+              <tr><td class="py-2">Kai chat message</td><td class="py-2 font-semibold tabular-nums">10</td><td class="py-2 text-[#707070]">backend-ai</td></tr>
+              <tr><td class="py-2">Slack message → opportunity</td><td class="py-2 font-semibold tabular-nums">2</td><td class="py-2 text-[#707070]">backend-ai</td></tr>
+              <tr><td class="py-2">Poll prefill suggestion</td><td class="py-2 font-semibold tabular-nums">1</td><td class="py-2 text-[#707070]">key-polls</td></tr>
+              <tr><td class="py-2">Vector search query</td><td class="py-2 font-semibold tabular-nums">0.5</td><td class="py-2 text-[#707070]">key-polls / backend-ai</td></tr>
+              <tr><td class="py-2">Profile enrichment</td><td class="py-2 font-semibold tabular-nums">50</td><td class="py-2 text-[#707070]">backend-ai</td></tr>
+              <tr><td class="py-2">Embedding generation</td><td class="py-2 font-semibold tabular-nums">1</td><td class="py-2 text-[#707070]">per question</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- Platform fees -->
+      <section class="card p-7">
+        <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">Community-as-merchant</p>
+        <h2 class="text-[24px] font-extrabold tracking-tight mt-1 mb-2">Sell to your community via Stripe Connect.</h2>
+        <p class="text-[14px] text-[#404040] max-w-[700px] mb-5 leading-[22px]">Communities can sell paid events, memberships, library content, and courses. Platform fee scales down as you grow:</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-[14px] min-w-[480px]">
+            <thead class="text-[#707070] text-[11px] uppercase font-bold">
+              <tr><th class="text-left py-2.5">Owner plan</th><th class="text-left py-2.5">Platform fee</th><th class="text-left py-2.5">Best for</th></tr>
+            </thead>
+            <tbody class="divide-y divide-[#f2f2f2]">
+              <tr><td class="py-3 font-semibold">Free</td><td class="py-3 tabular-nums">10%</td><td class="py-3 text-[#707070]">Trying it out</td></tr>
+              <tr><td class="py-3 font-semibold">Starter</td><td class="py-3 tabular-nums">7%</td><td class="py-3 text-[#707070]">First paying members</td></tr>
+              <tr><td class="py-3 font-semibold">Growth</td><td class="py-3 tabular-nums">5%</td><td class="py-3 text-[#707070]">Scaling community revenue</td></tr>
+              <tr><td class="py-3 font-semibold">Scale</td><td class="py-3 tabular-nums">3%</td><td class="py-3 text-[#707070]">Multi-community businesses</td></tr>
+              <tr><td class="py-3 font-semibold">Enterprise</td><td class="py-3 tabular-nums">2% · negotiable</td><td class="py-3 text-[#707070]">Custom contracts</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Affiliates + rewards -->
+      <section class="grid md:grid-cols-2 gap-4">
+        <div class="card p-6">
+          <div class="w-10 h-10 rounded-[10px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center mb-3"><i data-lucide="link" class="w-5 h-5"></i></div>
+          <h3 class="text-[18px] font-extrabold tracking-tight">Affiliates · 20% recurring</h3>
+          <p class="text-[13px] text-[#707070] mt-2 leading-[20px]">Refer a community owner — earn 20% of their first month and 5% recurring for 12 months. Payouts via Stripe Connect.</p>
+          <button class="btn btn-ghost mt-4">Get your link</button>
+        </div>
+        <div class="card p-6">
+          <div class="w-10 h-10 rounded-[10px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center mb-3"><i data-lucide="award" class="w-5 h-5"></i></div>
+          <h3 class="text-[18px] font-extrabold tracking-tight">Rewards · earn credits</h3>
+          <p class="text-[13px] text-[#707070] mt-2 leading-[20px]">Points for posting, answering, hosting, inviting. Redeem for AI credits, swag, or feature unlocks. Top creators get a slice of community revenue.</p>
+          <button class="btn btn-ghost mt-4">See rewards</button>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section>
+        <h2 class="text-[24px] font-extrabold tracking-tight text-center mb-5">Quick FAQ</h2>
+        <div class="space-y-2 max-w-[760px] mx-auto">
+          <details class="card p-4 group">
+            <summary class="cursor-pointer font-bold text-[14px] flex justify-between items-center">Is Kai free? <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition"></i></summary>
+            <p class="text-[13px] text-[#707070] mt-3 leading-[20px]">Free Member gets a 7-day Kai trial. After that, Kai is gated behind any paid plan — Pro ($9), Pro Plus ($29), or a community Starter+. Kai is our biggest variable cost and core differentiator, so it stays paid.</p>
+          </details>
+          <details class="card p-4 group">
+            <summary class="cursor-pointer font-bold text-[14px] flex justify-between items-center">Can I be a Pro member and own a community? <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition"></i></summary>
+            <p class="text-[13px] text-[#707070] mt-3 leading-[20px]">Yes — they're separate. Pro is for your personal Kai. Community plans (Starter/Growth/Scale) are for the community you host. Many users hold both.</p>
+          </details>
+          <details class="card p-4 group">
+            <summary class="cursor-pointer font-bold text-[14px] flex justify-between items-center">What happens at the soft/hard credit caps? <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition"></i></summary>
+            <p class="text-[13px] text-[#707070] mt-3 leading-[20px]">At 80% we send a warning. At 100% we throttle (not silently bill). You can enable auto top-up to keep usage flowing — never surprise-billed.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      function planCard(p) {
+        return `
+          <div class="card p-6 flex flex-col gap-3 ${p.popular?'ring-2 ring-[#1c39bb] relative':''}">
+            ${p.popular ? '<span class="absolute -top-3 left-6 chip chip-brand">Most popular</span>' : ''}
+            <p class="font-bold text-[14px]">${p.name}</p>
+            <p class="text-[36px] font-extrabold tracking-tight leading-none tabular-nums">${p.price}<span class="text-[14px] text-[#707070] font-medium ml-1">/mo</span></p>
+            <p class="text-[12px] text-[#707070]">${p.tagline}</p>
+            <ul class="text-[13px] space-y-2 my-2 flex-1">
+              ${p.features.map(f=>`<li class="flex gap-2 items-start"><i data-lucide="check" class="w-3.5 h-3.5 text-[#06c167] mt-1 shrink-0"></i><span>${f}</span></li>`).join("")}
+            </ul>
+            <button class="btn ${p.current?'btn-ghost':'btn-primary'} w-full justify-center mt-auto" ${p.current?'disabled':''}>${p.cta}</button>
+          </div>`;
+      }
+      function ownerCard(p) {
+        return `
+          <div class="card p-5 flex flex-col gap-2.5 ${p.popular?'ring-2 ring-[#1c39bb] relative':''}">
+            ${p.popular ? '<span class="absolute -top-3 left-5 chip chip-brand">Most popular</span>' : ''}
+            <p class="font-bold text-[13px]">${p.name}</p>
+            <p class="text-[28px] font-extrabold tracking-tight leading-none tabular-nums">${p.price}<span class="text-[12px] text-[#707070] font-medium ml-1">/mo</span></p>
+            <p class="text-[11px] text-[#707070]">${p.tagline}</p>
+            <ul class="text-[12px] space-y-1.5 my-1 flex-1">
+              ${p.features.map(f=>`<li class="flex gap-1.5 items-start"><i data-lucide="check" class="w-3 h-3 text-[#06c167] mt-1 shrink-0"></i><span>${f}</span></li>`).join("")}
+            </ul>
+            <button class="btn ${p.current?'btn-ghost':'btn-primary'} w-full justify-center !text-[12px] !py-2 mt-auto" ${p.current?'disabled':''}>${p.cta}</button>
+          </div>`;
+      }
+      document.getElementById("builder-plans").innerHTML = KEY.individualPlans.map(planCard).join("");
+      document.getElementById("community-plans").innerHTML = KEY.plans.map(ownerCard).join("");
+
+      Layout.mount({ active: "premium", right: false });
+      App.init();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Kai</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      .kai-shell { display: grid; grid-template-columns: 280px 1fr; height: calc(100vh - 56px); }
+      @media (max-width: 768px) {
+        .kai-shell { grid-template-columns: 1fr; }
+        .convo-rail {
+          position: fixed; top: 56px; left: 0;
+          width: 280px; height: calc(100dvh - 56px);
+          z-index: 60; transform: translateX(-100%);
+          transition: transform 0.25s ease;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        }
+        .convo-rail.is-open { transform: translateX(0); }
+        .turn { padding: 16px 16px; }
+        .composer-wrap { padding: 12px 12px 16px; }
+      }
+
+      .convo-rail { background: white; border-right: 1px solid #e1e1e1; display: flex; flex-direction: column; }
+      .convo-row { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; cursor: pointer; transition: background 0.15s ease; }
+      .convo-row:hover { background: #f5f6f9; }
+      .convo-row.is-active { background: #e8ebf8; }
+      .convo-row.is-active p:first-child { color: #142885; }
+
+      .chat-stage { background: #fafbff; display: flex; flex-direction: column; min-width: 0; }
+
+      .turn { padding: 24px 32px; border-bottom: 1px solid #f2f2f2; }
+      .turn.is-user { background: white; }
+      .turn.is-kai  { background: #fafbff; }
+      .turn-inner { max-width: 760px; margin: 0 auto; }
+
+      .user-msg { display: flex; gap: 12px; align-items: start; }
+      .user-msg .av { width: 28px; height: 28px; border-radius: 999px; background: #19191b; color: white; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+      .user-msg p { font-size: 16px; line-height: 22px; color: #19191b; font-weight: 500; }
+
+      /* AGENT STEPS — the showpiece */
+      .agent-summary {
+        display: inline-flex; align-items: center; gap: 10px;
+        padding: 8px 14px;
+        background: white;
+        border: 1px solid #e1e1e1;
+        border-radius: 999px;
+        font-size: 12px; font-weight: 600; color: #404040;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .agent-summary:hover { border-color: #1c39bb; background: #fafbff; }
+      .agent-summary.is-open { background: #19191b; color: white; border-color: #19191b; }
+      .agent-summary.is-open .ti { color: rgba(255,255,255,0.7); }
+      .agent-summary .ti { color: #707070; font-weight: 500; font-variant-numeric: tabular-nums; }
+      .agent-summary .chev { transition: transform 0.2s ease; }
+      .agent-summary.is-open .chev { transform: rotate(180deg); }
+
+      .step-list { margin-top: 14px; padding: 12px; background: white; border: 1px solid #e1e1e1; border-radius: 14px; display: flex; flex-direction: column; gap: 4px; }
+      .step-list.is-hidden { display: none; }
+      .step {
+        position: relative;
+        display: flex; gap: 12px; align-items: start;
+        padding: 10px 12px;
+        border-radius: 10px;
+        transition: background 0.15s ease;
+        cursor: pointer;
+      }
+      .step:hover { background: #f5f6f9; }
+      .step:not(:last-child)::after {
+        content: ""; position: absolute;
+        left: 27px; top: 38px; bottom: -4px;
+        width: 1px; background: #e1e1e1;
+      }
+      .step .ico {
+        width: 30px; height: 30px;
+        border-radius: 8px;
+        background: #f5f6f9; color: #404040;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+        position: relative; z-index: 1;
+      }
+      .step.is-running .ico { background: #e8ebf8; color: #142885; }
+      .step.is-done .ico    { background: #eaf6ed; color: #166c3b; }
+      .step.is-error .ico   { background: #fff0ee; color: #de1135; }
+      .step .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .step .label { font-size: 13px; font-weight: 700; color: #19191b; }
+      .step .meta { font-size: 11px; color: #707070; font-variant-numeric: tabular-nums; }
+      .step .tool { display: inline-block; padding: 2px 7px; border-radius: 5px; background: #f5f6f9; color: #707070; font-size: 10px; font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, monospace; margin-right: 6px; }
+      .step .io { display: none; padding: 8px 10px; margin-top: 6px; background: #fafbff; border: 1px solid #e1e1e1; border-radius: 8px; font-size: 11px; line-height: 16px; font-family: ui-monospace, "SF Mono", Menlo, monospace; color: #404040; }
+      .step.is-expanded .io { display: block; }
+      .step .io b { color: #142885; font-weight: 700; }
+
+      .step-pulse {
+        display: inline-block; width: 8px; height: 8px;
+        border-radius: 999px; background: #1c39bb;
+        animation: stepPulse 1.2s ease-in-out infinite;
+      }
+      @keyframes stepPulse {
+        0%, 100% { opacity: 0.4; transform: scale(0.8); }
+        50%      { opacity: 1;   transform: scale(1.1); }
+      }
+
+      .agent-answer {
+        margin-top: 18px;
+        font-size: 16px; line-height: 26px;
+        color: #19191b;
+      }
+      .agent-answer strong { font-weight: 800; }
+      .agent-answer p + p { margin-top: 12px; }
+
+      .citations { margin-top: 12px; padding-top: 12px; border-top: 1px solid #f2f2f2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .citations .cit-label { font-size: 10px; uppercase: true; text-transform: uppercase; letter-spacing: 0.06em; color: #707070; font-weight: 700; }
+      .cit { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 6px; background: #f5f6f9; border: 1px solid #e1e1e1; border-radius: 999px; font-size: 11px; color: #404040; font-weight: 600; }
+      .cit .n { width: 14px; height: 14px; background: #1c39bb; color: white; font-size: 9px; font-weight: 800; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
+      .cit:hover { border-color: #1c39bb; }
+
+      .opp-card {
+        display: flex; gap: 12px; align-items: center;
+        padding: 12px;
+        background: white;
+        border: 1px solid #e1e1e1;
+        border-radius: 10px;
+        margin-top: 8px;
+        transition: all 0.15s ease;
+      }
+      .opp-card:hover { border-color: #1c39bb; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+      .opp-card .lg { width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, #1c39bb, #0c184f); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+
+      .followup { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: white; border: 1px solid #e1e1e1; border-radius: 999px; font-size: 12px; font-weight: 600; color: #404040; cursor: pointer; transition: all 0.15s ease; }
+      .followup:hover { border-color: #1c39bb; color: #142885; background: #fafbff; }
+
+      .answer-actions { display: flex; gap: 4px; margin-top: 12px; opacity: 0; transition: opacity 0.2s ease; }
+      .turn:hover .answer-actions { opacity: 1; }
+      .answer-actions button { width: 28px; height: 28px; border-radius: 8px; color: #707070; transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center; }
+      .answer-actions button:hover { background: #f5f6f9; color: #19191b; }
+
+      .composer-wrap { padding: 16px 32px 20px; background: white; border-top: 1px solid #e1e1e1; }
+      .composer { max-width: 760px; margin: 0 auto; position: relative; }
+      .composer textarea {
+        width: 100%; min-height: 56px; max-height: 200px;
+        padding: 14px 90px 14px 16px;
+        font: 15px / 22px "DM Sans", sans-serif;
+        background: #fafbff;
+        border: 1.5px solid #e1e1e1;
+        border-radius: 14px;
+        outline: none;
+        resize: none;
+        transition: all 0.15s ease;
+      }
+      .composer textarea:focus { background: white; border-color: #1c39bb; box-shadow: 0 0 0 4px rgba(28,57,187,0.08); }
+      .composer .actions { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px; }
+      .composer .ico-btn { width: 32px; height: 32px; border-radius: 8px; color: #707070; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease; }
+      .composer .ico-btn:hover { background: #f5f6f9; color: #19191b; }
+      .composer .send-btn { background: #19191b; color: white; }
+      .composer .send-btn:hover { background: #000; }
+    </style>
+  </head>
+  <body data-page="kai">
+    <div class="kai-shell" id="page">
+
+      <!-- LEFT — conversation rail -->
+      <aside class="convo-rail">
+        <div class="p-3 border-b border-[#e1e1e1]">
+          <a href="kai-chat.html" class="btn btn-primary w-full justify-center"><i data-lucide="plus" class="w-4 h-4"></i>New chat</a>
+        </div>
+        <div class="px-3 py-2 text-[10px] uppercase tracking-wider text-[#707070] font-bold">Today</div>
+        <div id="convo-list" class="flex-1 overflow-y-auto px-2 pb-3 space-y-1"></div>
+        <div class="p-3 border-t border-[#e1e1e1] text-[11px] text-[#707070] flex items-center gap-1.5">
+          <div class="kai-orb" style="width:14px;height:14px"></div>
+          <span class="flex-1">Kai · Claude 4.7 · 1M ctx</span>
+          <a href="premium.html" class="text-[#1c39bb] font-bold">Upgrade</a>
+        </div>
+      </aside>
+
+      <!-- RIGHT — chat stage -->
+      <section class="chat-stage min-h-0">
+        <header class="px-4 sm:px-8 h-14 border-b border-[#e1e1e1] bg-white flex items-center gap-3 shrink-0">
+          <button id="convo-toggle" class="md:hidden w-8 h-8 rounded-[8px] hover:bg-[#f5f6f9] flex items-center justify-center" title="Conversations"><i data-lucide="menu" class="w-4 h-4"></i></button>
+          <div class="kai-orb" style="width:24px;height:24px"></div>
+          <div class="flex-1 min-w-0">
+            <p id="thread-title" class="font-bold text-[14px] truncate">Find me senior backend roles in Dubai</p>
+            <p class="text-[11px] text-[#707070] truncate">Kai · 4 messages · uses your profile + saved + 2 communities</p>
+          </div>
+          <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+          <button class="btn btn-ghost !py-1.5 !px-2.5 hidden sm:flex"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+        </header>
+
+        <div id="thread" class="flex-1 overflow-y-auto"></div>
+
+        <div class="composer-wrap">
+          <div class="composer">
+            <form data-ask-kai>
+              <textarea id="kai-input" placeholder="Reply to Kai…"></textarea>
+              <div class="actions">
+                <button type="button" class="ico-btn" title="Attach"><i data-lucide="paperclip" class="w-4 h-4"></i></button>
+                <button type="button" class="ico-btn" title="Voice"><i data-lucide="mic" class="w-4 h-4"></i></button>
+                <button type="submit" class="ico-btn send-btn" title="Send"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+              </div>
+            </form>
+            <p class="text-[10px] text-[#a3a3a3] text-center mt-2">Kai uses your profile, saved items, and joined communities. Free trial · 4 days left.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      // Conversation rail
+      document.getElementById("convo-list").innerHTML = KEY.conversations.map((c, i) => `
+        <a href="kai-chat.html?c=${c.id}" class="convo-row ${i===0?'is-active':''}">
+          <p class="text-[13px] font-bold truncate">${c.title}</p>
+          <p class="text-[11px] text-[#707070] truncate">${c.snippet}</p>
+        </a>`).join("");
+
+      // Render the active thread
+      const thread = document.getElementById("thread");
+      const data = KEY.kaiAgent.activeThread;
+
+      function jobCardById(id) {
+        const map = {
+          acme:       { co: "Acme AI",   title: "Senior Backend Engineer", meta: "Dubai · $140K–$180K", match: 96 },
+          stripe:     { co: "Stripe",    title: "Staff Platform Engineer", meta: "Remote · $200K–$260K", match: 91 },
+          anthropic:  { co: "Anthropic", title: "AI Product Engineer",     meta: "London · £120K–£160K", match: 88 },
+          ledgerloop: { co: "L",         title: "Founding Engineer · LedgerLoop", meta: "Remote · Equity heavy", match: 86 },
+        };
+        const j = map[id];
+        return `
+          <a href="opportunity-detail.html" class="opp-card">
+            <div class="lg">${j.co[0]}</div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[13px] font-bold leading-tight">${j.title}</p>
+              <p class="text-[11px] text-[#707070]">${j.co.length>1?j.co:'LedgerLoop'} · ${j.meta}</p>
+            </div>
+            <span class="chip chip-brand !text-[11px] tabular-nums">${j.match}%</span>
+          </a>`;
+      }
+
+      function renderTurn(t) {
+        if (t.role === "user") {
+          return `
+            <div class="turn is-user">
+              <div class="turn-inner user-msg">
+                <div class="av">${KEY.user.avatar}</div>
+                <p>${t.text}</p>
+              </div>
+            </div>`;
+        }
+        // kai-agent turn — agent steps + answer + cards + citations + followups
+        const stepRows = t.steps.map(s => `
+          <div class="step is-done" data-step-id="${s.id}">
+            <div class="ico"><i data-lucide="${s.icon}" class="w-4 h-4"></i></div>
+            <div class="flex-1 min-w-0">
+              <div class="head">
+                <div class="min-w-0 truncate"><span class="tool">${s.tool}</span><span class="label">${s.label}</span></div>
+                <span class="meta">${s.duration}</span>
+              </div>
+              <div class="io">
+                <div><b>input</b> · ${s.input}</div>
+                <div><b>output</b> · ${s.output}</div>
+              </div>
+            </div>
+          </div>`).join("");
+
+        const cards = (t.cards || []).map(jobCardById).join("");
+        const cits = (t.citations || []).length ? `
+          <div class="citations">
+            <span class="cit-label">Sources</span>
+            ${t.citations.map(c => `<a href="${c.href}" class="cit"><span class="n">${c.id}</span>${c.label}</a>`).join("")}
+          </div>` : "";
+        const fu = (t.followups || []).length ? `
+          <div class="flex flex-wrap gap-1.5 mt-4">
+            ${t.followups.map(q => `<button class="followup" data-prompt="${q.replace(/"/g,'&quot;')}"><i data-lucide="corner-down-right" class="w-3 h-3"></i>${q}</button>`).join("")}
+          </div>` : "";
+
+        const answerHtml = (t.answer || "")
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .split(/\n\n+/).map(p => `<p>${p.replace(/\n/g, "<br/>")}</p>`).join("");
+
+        return `
+          <div class="turn is-kai">
+            <div class="turn-inner">
+              <div class="flex items-start gap-3">
+                <div class="kai-orb shrink-0" style="width:28px;height:28px;margin-top:2px"></div>
+                <div class="flex-1 min-w-0">
+                  <button class="agent-summary" data-toggle-steps>
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>Thought through ${t.steps.length} steps</span>
+                    <span class="ti">· ${t.duration}</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 chev"></i>
+                  </button>
+                  <p class="text-[13px] text-[#707070] mt-2 leading-[18px]">${t.finalSummary}</p>
+                  <div class="step-list is-hidden">${stepRows}</div>
+                  <div class="agent-answer">${answerHtml}</div>
+                  ${cards}
+                  ${cits}
+                  ${fu}
+                  <div class="answer-actions">
+                    <button title="Copy"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                    <button title="Like"><i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i></button>
+                    <button title="Dislike"><i data-lucide="thumbs-down" class="w-3.5 h-3.5"></i></button>
+                    <button title="Regenerate"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i></button>
+                    <button title="Share"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      thread.innerHTML = data.messages.map(renderTurn).join("");
+
+      // Toggle agent step list
+      document.querySelectorAll("[data-toggle-steps]").forEach(b => {
+        b.addEventListener("click", () => {
+          b.classList.toggle("is-open");
+          const list = b.parentElement.querySelector(".step-list");
+          list.classList.toggle("is-hidden");
+        });
+      });
+
+      // Step expand/collapse for input/output peek
+      thread.addEventListener("click", (e) => {
+        const step = e.target.closest(".step");
+        if (step) step.classList.toggle("is-expanded");
+      });
+
+      // Followup chip → seed composer
+      thread.addEventListener("click", (e) => {
+        const fu = e.target.closest(".followup");
+        if (fu) {
+          document.getElementById("kai-input").value = fu.dataset.prompt;
+          document.getElementById("kai-input").focus();
+        }
+      });
+
+      // Mobile drawer for the conversation rail
+      const rail = document.querySelector(".convo-rail");
+      document.getElementById("convo-toggle")?.addEventListener("click", () => rail?.classList.toggle("is-open"));
+      thread.addEventListener("click", () => rail?.classList.remove("is-open"));
+
+      // Keep scrolled to bottom
+      thread.scrollTop = thread.scrollHeight;
+
+      Layout.mount({ active: "kai", right: false });
+      App.init();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Home (event-only)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      .hero-cover {
+        position: relative;
+        background: linear-gradient(135deg, #1c39bb 0%, #6366f1 50%, #ec4899 100%);
+        border-radius: 22px;
+        overflow: hidden;
+        color: white;
+        isolation: isolate;
+      }
+      .hero-cover::after {
+        content:""; position:absolute; inset:0;
+        background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
+        background-size: 4px 4px; mix-blend-mode: overlay; pointer-events: none;
+      }
+      .countdown { display: inline-flex; align-items: baseline; gap: 6px; }
+      .countdown .v { font-size: 80px; font-weight: 900; letter-spacing: -0.04em; line-height: 0.9; font-variant-numeric: tabular-nums; }
+      @media (max-width: 640px) { .countdown .v { font-size: 56px; } }
+      .agenda-row { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding: 10px 0; }
+      .agenda-row + .agenda-row { border-top: 1px solid #f2f2f2; }
+      .agenda-row .t { font-size: 12px; font-weight: 800; color: #1c39bb; font-variant-numeric: tabular-nums; }
+      .agenda-row .l { font-size: 13px; color: #19191b; }
+      .empty {
+        background:
+          repeating-linear-gradient(45deg, transparent 0 6px, rgba(225,225,225,0.18) 6px 7px),
+          #fafbff;
+        border: 1px dashed #e1e1e1;
+        border-radius: 14px;
+        padding: 20px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body data-page="home">
+    <main id="page" class="px-6 py-6 max-w-[940px] mx-auto w-full flex flex-col gap-6">
+
+      <!-- 1. SINGLE-PURPOSE HERO — the event takes the whole top -->
+      <section class="hero-cover p-7 md:p-9 fade-in flex flex-wrap gap-6 items-center">
+        <div class="flex-1 min-w-[260px] relative">
+          <p class="text-[11px] uppercase tracking-wider text-white/70 font-bold flex items-center gap-1.5"><i data-lucide="calendar" class="w-3 h-3"></i>Your only thing on Key right now</p>
+          <h1 class="text-[28px] md:text-[34px] font-extrabold tracking-tight mt-2 leading-[1.1]" id="evt-title">—</h1>
+          <p class="text-[14px] text-white/80 mt-2 leading-[20px]" id="evt-meta">—</p>
+          <div class="flex flex-wrap gap-2 mt-5">
+            <button class="btn bg-white text-[#142885] hover:bg-gray-100 font-bold"><i data-lucide="check" class="w-4 h-4"></i>You're going · confirmed</button>
+            <button class="btn bg-white/10 text-white hover:bg-white/20 border border-white/15"><i data-lucide="calendar-plus" class="w-4 h-4"></i>Add to calendar</button>
+            <button class="btn bg-white/10 text-white hover:bg-white/20 border border-white/15"><i data-lucide="share-2" class="w-4 h-4"></i>Share</button>
+          </div>
+        </div>
+        <div class="shrink-0 text-center min-w-[140px]">
+          <p class="text-white/60 text-[10px] uppercase tracking-[0.1em] font-bold">in</p>
+          <div class="countdown justify-center"><span class="v" id="evt-days">30</span><span class="text-white/80 font-bold">days</span></div>
+          <p class="text-white/70 text-[12px] mt-2" id="evt-when">Friday 12 June</p>
+        </div>
+      </section>
+
+      <!-- 2. ASK KAI — focused on the event -->
+      <section class="card p-5 fade-in">
+        <div class="flex items-start gap-3">
+          <div class="kai-orb-lg" style="width:36px;height:36px"></div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[14px] font-bold">Use Kai to prep for AI Summit.</p>
+            <p class="text-[12px] text-[#707070] leading-[16px]">You haven't talked to Kai yet — let's start with something useful for Friday.</p>
+            <div class="flex flex-wrap gap-1.5 mt-3" id="evt-prompts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. EVENT DETAILS — agenda + bring -->
+      <section class="grid md:grid-cols-[1.4fr_1fr] gap-5 fade-in">
+        <div class="card p-5">
+          <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-3">Agenda · Friday 12 June</p>
+          <div id="agenda"></div>
+        </div>
+        <div class="card p-5">
+          <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-3">What to bring</p>
+          <ul id="bring" class="text-[13px] text-[#404040] space-y-2 leading-[18px]"></ul>
+          <div class="mt-4 pt-3 border-t border-[#f2f2f2] text-[12px] text-[#707070] flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+            <span>Manarat Saadiyat · Saadiyat Cultural District · Abu Dhabi</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PEOPLE TO MEET (Kai-curated even with sparse profile) -->
+      <section class="fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">3 people worth saying hi to</p>
+            <h2 class="text-[20px] font-extrabold tracking-tight">All going to AI Summit · all in your stage / city</h2>
+          </div>
+          <a href="kai-chat.html?q=Who+at+AI+Summit+should+I+meet%3F" class="text-[13px] text-[#1c39bb] font-semibold hover:underline">Ask Kai for more →</a>
+        </header>
+        <div id="people" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- 5. EMPTY STATES — quietly surfaced so user knows what they're missing -->
+      <section class="grid md:grid-cols-3 gap-3 fade-in">
+        <div class="empty">
+          <i data-lucide="briefcase" class="w-5 h-5 text-[#a3a3a3] mx-auto"></i>
+          <p class="text-[13px] font-bold mt-2">No opportunities yet</p>
+          <p class="text-[11px] text-[#707070] mt-1 leading-[16px]">Add your skills + interests to unlock Kai's job feed.</p>
+          <a href="profile.html" class="btn btn-ghost !py-1 !px-2.5 !text-[11px] mt-3">Enrich profile</a>
+        </div>
+        <div class="empty">
+          <i data-lucide="message-square" class="w-5 h-5 text-[#a3a3a3] mx-auto"></i>
+          <p class="text-[13px] font-bold mt-2">Inbox is empty</p>
+          <p class="text-[11px] text-[#707070] mt-1 leading-[16px]">Send a hello to someone above to start a thread.</p>
+          <a href="chat.html" class="btn btn-ghost !py-1 !px-2.5 !text-[11px] mt-3">Open inbox</a>
+        </div>
+        <div class="empty">
+          <i data-lucide="users" class="w-5 h-5 text-[#a3a3a3] mx-auto"></i>
+          <p class="text-[13px] font-bold mt-2">No communities joined</p>
+          <p class="text-[11px] text-[#707070] mt-1 leading-[16px]">Join one to keep the connections going past Friday.</p>
+          <a href="communities.html" class="btn btn-ghost !py-1 !px-2.5 !text-[11px] mt-3">Browse</a>
+        </div>
+      </section>
+
+      <!-- 6. SUGGESTED COMMUNITY — soft upsell to keep the user past the event -->
+      <section class="card p-5 fade-in flex flex-wrap items-center gap-4">
+        <div class="w-12 h-12 rounded-[10px] bg-gradient-to-br from-emerald-200 to-indigo-200 flex items-center justify-center font-extrabold text-[18px] shrink-0">A</div>
+        <div class="flex-1 min-w-[240px]">
+          <p class="text-[14px] font-extrabold">Most AI Summit attendees are also in <a href="community-website.html" class="text-[#1c39bb] hover:underline">AI Builders</a>.</p>
+          <p class="text-[12px] text-[#707070]">12,480 members · 86 going to the Summit · the host community.</p>
+        </div>
+        <a href="community-website.html" class="btn btn-primary">Take a look</a>
+      </section>
+
+      <!-- 7. NEARBY -->
+      <section class="fade-in">
+        <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-3">Other events nearby</p>
+        <div id="nearby" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- PERSONA SWITCHER -->
+      <footer class="border-t border-[#e1e1e1] pt-5 mt-2">
+        <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold text-center mb-3">Preview as a different user</p>
+        <div id="persona-switch" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+      </footer>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const eo = KEY.eventOnly;
+      document.getElementById("evt-title").textContent = eo.event.title;
+      document.getElementById("evt-meta").textContent  = `${eo.event.host} · ${eo.event.going} going · 0 from your network (you're new!)`;
+      document.getElementById("evt-when").textContent  = eo.event.date;
+      document.getElementById("evt-days").textContent  = eo.event.daysUntil;
+
+      document.getElementById("evt-prompts").innerHTML = eo.event.kaiPrompts.map(p =>
+        `<button data-prompt="${p.replace(/"/g,'&quot;')}" class="chip hover:bg-[#eef0f3]"><div class="kai-orb" style="width:10px;height:10px;display:inline-block;vertical-align:middle;margin-right:4px"></div>${p}</button>`).join("");
+
+      document.getElementById("agenda").innerHTML = eo.event.agenda.map(a =>
+        `<div class="agenda-row"><div class="t">${a.time}</div><div class="l">${a.label}</div></div>`).join("");
+
+      document.getElementById("bring").innerHTML = eo.event.bring.map(b =>
+        `<li class="flex gap-2 items-start"><i data-lucide="check" class="w-3.5 h-3.5 text-[#06c167] mt-0.5 shrink-0"></i>${b}</li>`).join("");
+
+      document.getElementById("people").innerHTML = eo.similarPeople.map(p => `
+        <a href="profile-public.html" class="card p-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-px transition flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br ${p.color} text-white text-[12px] font-bold flex items-center justify-center">${p.initials}</div>
+            <div class="flex-1 min-w-0"><p class="text-[14px] font-bold truncate">${p.name}</p><p class="text-[11px] text-[#707070] truncate">${p.role}</p></div>
+          </div>
+          <p class="text-[12px] text-[#404040] flex items-start gap-1.5 leading-[16px]"><i data-lucide="sparkles" class="w-3 h-3 text-[#1c39bb] mt-0.5 shrink-0"></i>${p.reason}</p>
+          <button class="btn btn-ghost !py-1.5 !text-[12px] mt-auto">Say hi</button>
+        </a>`).join("");
+
+      document.getElementById("nearby").innerHTML = eo.nearbyEvents.map(e => `
+        <a href="events.html" class="card p-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] transition flex gap-3 items-start">
+          <div class="w-10 h-10 rounded-[10px] bg-[#fff0e9] text-[#c54600] flex items-center justify-center shrink-0"><i data-lucide="calendar" class="w-5 h-5"></i></div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[14px] font-bold leading-tight">${e.title}</p>
+            <p class="text-[11px] text-[#707070]">${e.when} · ${e.going} going</p>
+          </div>
+        </a>`).join("");
+
+      // Persona switcher
+      document.getElementById("persona-switch").innerHTML = KEY.personas.map(p => `
+        <a href="${p.href}" class="card p-3 hover:shadow-md transition flex flex-col gap-0.5 ${p.id==='event'?'ring-2 ring-[#1c39bb]':''}">
+          <p class="text-[12px] font-extrabold leading-tight">${p.label}</p>
+          <p class="text-[10px] text-[#707070] leading-[14px]">${p.sub}</p>
+        </a>`).join("");
+
+      Layout.mount({ active: "home", right: false });
+      App.init();
+    </script>
+  </body>
+</html>

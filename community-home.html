@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Builders · home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      /* In-community shell — same Discord-style 2-rail layout as channels app, but with HOME content */
+      .ch-shell { display: grid; grid-template-columns: 64px 260px 1fr; height: calc(100dvh - 56px); }
+      @media (max-width: 1024px) { .ch-shell { grid-template-columns: 64px 240px 1fr; } }
+      @media (max-width: 768px)  {
+        .ch-shell { grid-template-columns: 1fr; }
+        .ch-server, .ch-side {
+          position: fixed; top: 56px; left: 0;
+          height: calc(100dvh - 56px); z-index: 60;
+          transform: translateX(-100%);
+          transition: transform 0.25s ease;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        }
+        .ch-server.is-open { transform: translateX(0); }
+        .ch-side.is-open   { transform: translateX(64px); }
+      }
+
+      /* Sub-nav (Home / Channels / Library / Members / Opportunities) */
+      .subnav-tab {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 8px 14px;
+        font-size: 13px; font-weight: 700;
+        color: #707070;
+        border-bottom: 2px solid transparent;
+        transition: all 0.15s ease;
+      }
+      .subnav-tab:hover { color: #19191b; }
+      .subnav-tab.is-active { color: #1c39bb; border-bottom-color: #1c39bb; }
+
+      /* Hero band — aurora drift behind everything */
+      .ch-hero {
+        position: relative;
+        background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+        border: 1px solid #e1e1e1;
+        border-radius: 22px;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .ch-hero .grain {
+        position:absolute; inset:0;
+        background-image: radial-gradient(rgba(28,57,187,0.08) 1px, transparent 1px);
+        background-size: 18px 18px; opacity: 0.5; z-index: 1; pointer-events: none;
+      }
+      .ch-hero > .relative { position: relative; z-index: 2; }
+
+      /* Standing card (glass) */
+      .standing-card.glass-card {
+        background: rgba(255,255,255,0.7);
+        backdrop-filter: blur(12px) saturate(140%);
+        border: 1px solid rgba(225,225,225,0.7);
+        border-radius: 16px;
+        padding: 18px;
+      }
+
+      /* AI-shimmer hover on Kai-surfaced feed cards */
+      .feed-card.is-kai { position: relative; }
+
+      /* Pinned announcement card */
+      .pin-card {
+        background: linear-gradient(180deg, #ffffff 0%, #fffaf0 100%);
+        border: 1px solid #fee2d4;
+        border-left: 3px solid #f59e0b;
+        border-radius: 14px;
+        padding: 18px;
+      }
+      .pin-tag {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 3px 8px;
+        background: #fff0e9; color: #c54600;
+        border-radius: 999px;
+        font-size: 10px; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 0.04em;
+      }
+
+      /* Feed post card */
+      .feed-card {
+        background: white; border: 1px solid #e1e1e1; border-radius: 14px; padding: 18px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+      }
+      .feed-card:hover { border-color: #1c39bb; box-shadow: 0 4px 16px rgba(0,0,0,0.05); transform: translateY(-1px); }
+      .kind-tag {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 10px; font-weight: 800;
+        text-transform: uppercase; letter-spacing: 0.04em;
+      }
+      .kind-opportunity { background: #e8ebf8; color: #142885; }
+      .kind-thread      { background: #f5f6f9; color: #404040; }
+      .kind-library     { background: #eaf6ed; color: #166c3b; }
+      .kind-milestone   { background: #fff0e9; color: #c54600; }
+
+      /* Standing card */
+      .standing-card {
+        background:
+          radial-gradient(80% 100% at 100% 0%, rgba(28,57,187,0.08), transparent 60%),
+          linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+        border: 1px solid #e1e1e1;
+        border-radius: 14px;
+        padding: 18px;
+      }
+      .ring-rank {
+        --p: 95;
+        width: 64px; height: 64px;
+        border-radius: 999px;
+        background: conic-gradient(#1c39bb calc(var(--p) * 1%), #f2f2f2 0);
+        display: flex; align-items: center; justify-content: center;
+        position: relative;
+      }
+      .ring-rank::after {
+        content:""; position:absolute; inset:5px;
+        border-radius: 999px; background: white;
+      }
+      .ring-rank > span {
+        position: relative; z-index: 1;
+        font-weight: 800; font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Quick action tile */
+      .qa-pill {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 14px;
+        background: white;
+        border: 1px solid #e1e1e1;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .qa-pill:hover { border-color: #1c39bb; background: #fafbff; }
+    </style>
+  </head>
+  <body class="h-dvh overflow-hidden bg-[#f5f6f9]">
+
+    <!-- Top nav: small, just so user knows they're inside a community -->
+    <header class="sticky top-0 z-40 bg-white border-b border-[#e1e1e1] h-14 flex items-center px-4 gap-3">
+      <button id="ch-menu" class="md:hidden w-8 h-8 rounded-[8px] hover:bg-[#f5f6f9] flex items-center justify-center" title="Channels"><i data-lucide="menu" class="w-4 h-4"></i></button>
+      <a href="index.html" class="text-[#707070] hover:text-[#19191b] flex items-center gap-1.5 text-[12px] font-bold"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>Key</a>
+      <span class="text-[#a3a3a3]">/</span>
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 rounded-[8px] bg-gradient-to-br from-emerald-200 to-indigo-200 flex items-center justify-center font-extrabold text-[12px]">A</div>
+        <a href="community-home.html" class="text-[14px] font-bold truncate">AI Builders</a>
+      </div>
+      <span class="text-[#a3a3a3] hidden sm:inline">·</span>
+      <span class="text-[12px] text-[#707070] hidden sm:inline">ai-builders.key.ai</span>
+      <div class="flex-1"></div>
+      <!-- View-as toggle: only the owner sees this. Lets you preview how Member / Public sees the community. -->
+      <nav class="viewas hidden md:inline-flex" title="View this community as…">
+        <a href="community-detail.html" title="Admin view"><i data-lucide="shield" class="w-3.5 h-3.5"></i>Admin</a>
+        <a href="community-home.html" class="is-active" title="Member view"><i data-lucide="user" class="w-3.5 h-3.5"></i>Member</a>
+        <a href="community-website.html" title="Public site (logged-out)"><i data-lucide="globe" class="w-3.5 h-3.5"></i>Public</a>
+      </nav>
+      <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="search" class="w-4 h-4"></i></button>
+      <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="bell" class="w-4 h-4"></i></button>
+      <a href="profile-public.html" class="ml-1 w-8 h-8 rounded-full bg-[#19191b] text-white flex items-center justify-center text-[12px] font-bold">RJ</a>
+    </header>
+
+    <div class="ch-shell">
+      <!-- Server icon rail (community switcher) -->
+      <aside class="ch-server bg-white border-r border-[#e1e1e1] flex flex-col items-center py-3 gap-2">
+        <a href="index.html" title="Back to Key home" class="w-10 h-10 rounded-[10px] hover:bg-[#f5f6f9] flex items-center justify-center text-[#404040]">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+        <div class="w-6 h-px bg-[#e1e1e1] my-1"></div>
+        <button title="AI Builders · active" class="w-10 h-10 rounded-[10px] bg-[#e8ebf8] text-[#142885] font-extrabold text-[16px] flex items-center justify-center ring-2 ring-[#1c39bb]">A</button>
+        <a href="community-home.html?c=nestjs" title="NestJS Architects" class="w-10 h-10 rounded-[10px] bg-[#f5f6f9] text-[#404040] font-extrabold text-[16px] flex items-center justify-center hover:bg-[#eef0f3]">N</a>
+        <a href="community-home.html?c=fmena" title="Founders MENA" class="w-10 h-10 rounded-[10px] bg-[#f5f6f9] text-[#404040] font-extrabold text-[16px] flex items-center justify-center hover:bg-[#eef0f3]">F</a>
+        <button title="Join community" class="w-10 h-10 rounded-[10px] border border-dashed border-[#e1e1e1] text-[#707070] hover:border-[#1c39bb] hover:text-[#1c39bb] flex items-center justify-center"><i data-lucide="plus" class="w-4 h-4"></i></button>
+      </aside>
+
+      <!-- In-community side nav (per-feature shortcuts inside this community) -->
+      <aside class="ch-side bg-white border-r border-[#e1e1e1] flex flex-col">
+        <div class="p-4 border-b border-[#e1e1e1]">
+          <p class="text-[14px] font-extrabold tracking-tight">AI Builders</p>
+          <p class="text-[11px] text-[#707070]">12,480 members · 1,842 online</p>
+        </div>
+        <nav class="p-2 space-y-0.5 text-[13px]">
+          <a href="community-home.html" class="nav-link active"><i data-lucide="home" class="w-[16px] h-[16px]"></i>Home</a>
+          <a href="community-channels.html" class="nav-link"><i data-lucide="hash" class="w-[16px] h-[16px]"></i>Channels<span class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#1c39bb] text-white">21</span></a>
+          <a href="library.html" class="nav-link"><i data-lucide="book-open" class="w-[16px] h-[16px]"></i>Library<span class="ml-auto text-[10px] text-[#a3a3a3]">147</span></a>
+          <a href="kai-chat.html" class="nav-link"><div class="kai-orb shrink-0" style="width:14px;height:14px"></div>Community Kai</a>
+          <a href="opportunities.html" class="nav-link"><i data-lucide="rocket" class="w-[16px] h-[16px]"></i>Opportunities<span class="ml-auto text-[10px] text-[#a3a3a3]">12</span></a>
+          <a href="events.html" class="nav-link"><i data-lucide="calendar" class="w-[16px] h-[16px]"></i>Events<span class="ml-auto text-[10px] text-[#a3a3a3]">3</span></a>
+          <a href="roles.html" class="nav-link"><i data-lucide="users" class="w-[16px] h-[16px]"></i>Members<span class="ml-auto text-[10px] text-[#a3a3a3]">12.4k</span></a>
+        </nav>
+        <div class="mt-auto p-3 border-t border-[#e1e1e1]">
+          <p class="text-[10px] uppercase tracking-wider text-[#707070] font-bold mb-2 px-1">Admin</p>
+          <a href="community-billing.html" class="nav-link"><i data-lucide="credit-card" class="w-[16px] h-[16px]"></i>Billing</a>
+          <a href="connectors.html" class="nav-link"><i data-lucide="plug" class="w-[16px] h-[16px]"></i>Connectors</a>
+          <a href="roles.html" class="nav-link"><i data-lucide="shield" class="w-[16px] h-[16px]"></i>Roles</a>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="overflow-y-auto bg-[#fafbff]">
+        <!-- Sub-nav under the sidebar selection -->
+        <div class="border-b border-[#e1e1e1] bg-white px-6 sticky top-0 z-10">
+          <div class="flex gap-1 overflow-x-auto">
+            <a href="community-home.html"     class="subnav-tab is-active"><i data-lucide="home" class="w-3.5 h-3.5"></i>Home</a>
+            <a href="community-channels.html" class="subnav-tab"><i data-lucide="hash" class="w-3.5 h-3.5"></i>Channels</a>
+            <a href="library.html"            class="subnav-tab"><i data-lucide="book-open" class="w-3.5 h-3.5"></i>Library</a>
+            <a href="events.html"             class="subnav-tab"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>Events</a>
+            <a href="roles.html"              class="subnav-tab"><i data-lucide="users" class="w-3.5 h-3.5"></i>Members</a>
+            <a href="community-detail.html"   class="subnav-tab"><i data-lucide="info" class="w-3.5 h-3.5"></i>About</a>
+          </div>
+        </div>
+
+        <div class="px-6 py-6 max-w-[1080px] mx-auto flex flex-col gap-6">
+
+          <!-- 1. Welcome hero — aurora-backed, conversational -->
+          <section class="ch-hero aurora p-7 md:p-9 fade-in">
+            <div class="aurora-mesh"></div>
+            <div class="grain"></div>
+            <div class="relative flex flex-wrap items-start justify-between gap-4">
+              <div class="min-w-0">
+                <p class="text-[11px] uppercase tracking-wider font-bold text-[#707070] flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#06c167] live-pulse"></span>
+                  Tuesday evening · 1,842 builders online
+                </p>
+                <h1 class="text-[32px] md:text-[36px] font-extrabold tracking-tight mt-2 leading-[1.1]">
+                  Welcome back, <span class="bg-gradient-to-br from-[#1c39bb] via-[#6366f1] to-[#0c184f] bg-clip-text text-transparent">Rohan</span>.
+                </h1>
+                <p class="text-[15px] text-[#404040] mt-3 leading-[22px] max-w-[600px]">
+                  Kai watched the community for you while you were away. <strong class="text-[#19191b]">21 unread</strong> in channels — but only <strong class="text-[#19191b]">4 things</strong> are worth your time today.
+                </p>
+                <div class="flex flex-wrap items-center gap-2 mt-4">
+                  <button data-prompt="Summarize what I missed in AI Builders today" class="btn btn-primary"><div class="kai-orb" style="width:14px;height:14px"></div>What did I miss?</button>
+                  <a href="community-channels.html" class="btn btn-ghost"><i data-lucide="hash" class="w-4 h-4"></i>Channels</a>
+                  <a href="library.html" class="btn btn-ghost"><i data-lucide="book-open" class="w-4 h-4"></i>Library</a>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="chip chip-brand">Member · #284</span>
+                  <span class="chip">Top 5%</span>
+                </div>
+                <span class="text-[11px] text-[#707070]">47-day streak · 9 contrib this month</span>
+              </div>
+            </div>
+          </section>
+
+          <style>
+            .live-pulse { position: relative; display: inline-block; }
+            .live-pulse::after { content:""; position:absolute; inset:-3px; border-radius:999px; background: rgba(6,193,103,0.35); animation: cdPulse 2s ease-out infinite; }
+            @keyframes cdPulse { 0%{transform:scale(0.8);opacity:0.6} 100%{transform:scale(1.6);opacity:0} }
+          </style>
+
+          <!-- 2. Quick actions -->
+          <section class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <button id="qa-render" class="hidden"></button>
+            <div id="qa-grid" class="contents"></div>
+          </section>
+
+          <!-- 3. Pinned announcement -->
+          <section class="fade-in">
+            <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-2 flex items-center gap-1.5"><i data-lucide="pin" class="w-3 h-3"></i>Pinned by Maya · admin</p>
+            <article class="pin-card">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-300 to-rose-500 text-white flex items-center justify-center font-extrabold shrink-0">MR</div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <p class="text-[13px] font-bold">Maya Reddy</p>
+                    <span class="pin-tag">Pinned</span>
+                    <span class="text-[11px] text-[#707070]">Founder & admin · 2h ago</span>
+                  </div>
+                  <p class="text-[16px] font-extrabold tracking-tight mt-1">AI Founders Mixer · Tuesday 18 May at DIFC</p>
+                  <p class="text-[14px] text-[#404040] mt-1.5 leading-[20px]">Lightning talks open — 3 slots left. Reply in #announcements if you want to talk for 10 min about what you're shipping. Drinks on the house for the first 50 RSVPs.</p>
+                  <div class="flex flex-wrap gap-2 mt-3">
+                    <a href="events.html" class="btn btn-primary !py-1.5 !text-[12px]">RSVP — I'm going</a>
+                    <a href="community-channels.html" class="btn btn-ghost !py-1.5 !text-[12px]"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i>Reply in #announcements</a>
+                    <span class="text-[12px] text-[#707070] flex items-center gap-3 ml-auto"><span class="flex items-center gap-1"><i data-lucide="heart" class="w-3.5 h-3.5"></i>24</span><span class="flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i>7</span></span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- TWO COLUMN: feed + right rail (standing, unreads, events, new members) -->
+          <section class="grid md:grid-cols-[1.6fr_1fr] gap-6">
+            <div class="flex flex-col gap-3">
+              <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3 h-3 text-[#1c39bb]"></i>Today in AI Builders · ranked for you</p>
+              <div id="feed" class="flex flex-col gap-3"></div>
+              <a href="community-channels.html" class="btn btn-ghost mt-1 w-full justify-center !text-[13px]">See all channel activity <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
+            </div>
+
+            <aside class="flex flex-col gap-4">
+
+              <!-- Your standing in this community (glass) -->
+              <div class="glass standing-card glass-card">
+                <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">Your standing in AI Builders</p>
+                <div class="flex items-center gap-3 mt-3">
+                  <div class="ring-rank" style="--p:95"><span>#4</span></div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-[13px] font-extrabold leading-tight">Top 5% · 47-day streak</p>
+                    <p class="text-[11px] text-[#707070] mt-0.5">87 contributions · 9 this month</p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-[#f2f2f2]">
+                  <div><p class="text-[10px] uppercase text-[#707070] font-bold">Posts</p><p class="text-[16px] font-extrabold tracking-tight tabular-nums">12</p></div>
+                  <div><p class="text-[10px] uppercase text-[#707070] font-bold">Q&A</p><p class="text-[16px] font-extrabold tracking-tight tabular-nums">38</p></div>
+                  <div><p class="text-[10px] uppercase text-[#707070] font-bold">Intros</p><p class="text-[16px] font-extrabold tracking-tight tabular-nums">37</p></div>
+                </div>
+              </div>
+
+              <!-- Your unreads -->
+              <div class="card p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">Your unreads · 21</p>
+                  <a href="community-channels.html" class="text-[11px] text-[#1c39bb] font-semibold">All channels</a>
+                </div>
+                <div id="unreads" class="space-y-1"></div>
+              </div>
+
+              <!-- Upcoming events -->
+              <div class="card p-4">
+                <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-2">Coming up</p>
+                <div id="upcoming" class="space-y-2"></div>
+              </div>
+
+              <!-- New members this week -->
+              <div class="card p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">New this week · say hi</p>
+                  <a href="roles.html" class="text-[11px] text-[#1c39bb] font-semibold">All</a>
+                </div>
+                <div id="new-members" class="space-y-2"></div>
+              </div>
+
+              <!-- Open in #jobs -->
+              <div class="card p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">Open in #jobs</p>
+                  <a href="opportunities.html" class="text-[11px] text-[#1c39bb] font-semibold">All</a>
+                </div>
+                <div id="jobs" class="space-y-2"></div>
+              </div>
+
+            </aside>
+          </section>
+
+          <footer class="text-center text-[11px] text-[#a3a3a3] py-4">
+            AI Builders · ai-builders.key.ai · You're Member #284 · joined Jan 2024
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <script src="assets/data.js"></script>
+    <script>
+      const ch = KEY.communityMemberHome;
+
+      // Quick actions
+      document.getElementById("qa-grid").innerHTML = ch.quickActions.map(q => `
+        <a href="${q.href}" class="qa-pill">
+          <div class="w-8 h-8 rounded-[8px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center shrink-0"><i data-lucide="${q.icon}" class="w-4 h-4"></i></div>
+          <span class="text-[13px] font-bold">${q.label}</span>
+        </a>`).join("");
+
+      // Curated feed
+      document.getElementById("feed").innerHTML = ch.curatedFeed.map(p => `
+        <article class="feed-card ${p.kaiTag ? 'is-kai ai-shimmer' : ''}">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br ${p.color} text-white flex items-center justify-center font-extrabold shrink-0">${p.initials}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1 flex-wrap">
+                <p class="text-[13px] font-bold">${p.author}</p>
+                <span class="text-[11px] text-[#707070]">in <a href="community-channels.html" class="text-[#1c39bb] font-semibold">${p.channel}</a></span>
+                <span class="text-[11px] text-[#a3a3a3]">· ${p.when}</span>
+                <span class="kind-tag kind-${p.kind} ml-auto">${p.kind}</span>
+              </div>
+              <a href="${p.href || '#'}" class="block">
+                <p class="text-[15px] font-extrabold tracking-tight leading-snug">${p.title}</p>
+                <p class="text-[13px] text-[#404040] mt-1.5 leading-[20px]">${p.excerpt}</p>
+              </a>
+              ${p.kaiTag ? `<p class="text-[11px] text-[#1c39bb] font-bold mt-2 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3 h-3"></i>${p.kaiTag}${p.match?` · ${p.match}% match`:''}</p>` : ''}
+              <div class="flex items-center gap-3 text-[12px] text-[#707070] mt-3 pt-2 border-t border-[#f2f2f2]">
+                <button class="hover:text-[#19191b] flex items-center gap-1"><i data-lucide="heart" class="w-3.5 h-3.5"></i>${p.reactions}</button>
+                <button class="hover:text-[#19191b] flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i>${p.replies}</button>
+                <button class="hover:text-[#19191b] flex items-center gap-1"><i data-lucide="bookmark" class="w-3.5 h-3.5"></i>Save</button>
+                <button class="hover:text-[#19191b] flex items-center gap-1 ml-auto"><i data-lucide="share-2" class="w-3.5 h-3.5"></i>Share</button>
+              </div>
+            </div>
+          </div>
+        </article>`).join("");
+
+      // Unreads
+      document.getElementById("unreads").innerHTML = ch.yourUnreads.map(u => `
+        <a href="community-channels.html" class="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-[#fafbff]">
+          <i data-lucide="hash" class="w-3.5 h-3.5 text-[#707070]"></i>
+          <span class="flex-1 text-[13px] font-semibold truncate">${u.channel}</span>
+          ${u.badge ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#e8ebf8] text-[#142885]">${u.badge}</span>` : ''}
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#1c39bb] text-white tabular-nums">${u.unread}</span>
+        </a>`).join("");
+
+      // Upcoming events
+      const evIcon = { "in-person": "map-pin", "online": "video", "meeting": "user" };
+      document.getElementById("upcoming").innerHTML = ch.upcoming.map(e => `
+        <a href="events.html" class="flex gap-3 items-start p-2 -mx-2 rounded-lg hover:bg-[#fafbff] ${e.featured?'ring-1 ring-[#1c39bb] bg-[#fafbff]':''}">
+          <div class="w-9 h-9 rounded-[8px] bg-[#fff0e9] text-[#c54600] flex items-center justify-center shrink-0"><i data-lucide="${evIcon[e.kind]||'calendar'}" class="w-4 h-4"></i></div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[13px] font-bold leading-tight truncate">${e.title}</p>
+            <p class="text-[11px] text-[#707070]">${e.date} · ${e.going} going</p>
+          </div>
+          ${e.featured ? `<span class="chip chip-brand !text-[10px]">Featured</span>` : ''}
+        </a>`).join("");
+
+      // New members
+      document.getElementById("new-members").innerHTML = ch.newMembers.map(m => `
+        <a href="profile-public.html" class="flex items-center gap-3 p-2 -mx-2 rounded-lg hover:bg-[#fafbff]">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br ${m.color} text-white text-[11px] font-bold flex items-center justify-center shrink-0">${m.initials}</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[13px] font-bold leading-tight truncate">${m.name}</p>
+            <p class="text-[11px] text-[#707070] truncate">${m.role} · joined ${m.joined}</p>
+          </div>
+          <button class="btn btn-ghost !py-1 !px-2 !text-[11px]">Say hi</button>
+        </a>`).join("");
+
+      // Open jobs
+      document.getElementById("jobs").innerHTML = ch.openInJobs.map(j => `
+        <a href="opportunity-detail.html" class="flex items-center gap-2 p-2 -mx-2 rounded-lg hover:bg-[#fafbff]">
+          <div class="flex-1 min-w-0">
+            <p class="text-[13px] font-bold truncate">${j.title}</p>
+            <p class="text-[11px] text-[#707070]">${j.company} · ${j.posted} ago</p>
+          </div>
+          <span class="chip chip-brand !text-[10px] tabular-nums">${j.match}%</span>
+        </a>`).join("");
+
+      // Mobile drawers (server + side rails open together)
+      const sr = document.querySelector(".ch-server");
+      const ci = document.querySelector(".ch-side");
+      document.getElementById("ch-menu")?.addEventListener("click", () => {
+        const open = sr.classList.contains("is-open");
+        sr.classList.toggle("is-open", !open);
+        ci.classList.toggle("is-open", !open);
+      });
+      document.querySelector("main").addEventListener("click", () => {
+        sr.classList.remove("is-open");
+        ci.classList.remove("is-open");
+      });
+
+      lucide.createIcons();
+    </script>
+  </body>
+</html>

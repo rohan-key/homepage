@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Community billing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body data-page="community-billing">
+    <main id="page" class="px-6 py-6 max-w-[1100px] mx-auto w-full flex flex-col gap-5">
+      <header class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-[24px] font-extrabold tracking-tight leading-[40px]">Community billing</h1>
+          <p class="text-[14px] text-[#707070] mt-1">Plan, payouts and revenue for <strong>AI Builders</strong>. Powered by Stripe.</p>
+        </div>
+        <div class="flex gap-2">
+          <a href="premium.html" class="btn btn-ghost"><i data-lucide="arrow-up-right" class="w-4 h-4"></i>Change plan</a>
+          <button class="btn btn-primary"><i data-lucide="banknote" class="w-4 h-4"></i>Withdraw payout</button>
+        </div>
+      </header>
+
+      <!-- Plan strip -->
+      <section class="card p-5 flex flex-wrap items-center gap-5">
+        <div class="w-12 h-12 rounded-xl bg-[#e8ebf8] text-[#142885] flex items-center justify-center"><i data-lucide="gem" class="w-6 h-6"></i></div>
+        <div class="flex-1 min-w-[240px]">
+          <div class="flex items-center gap-2"><p class="font-semibold text-[16px]">Growth plan · $199 / mo</p><span class="chip chip-green">Active</span></div>
+          <p class="text-[12px] text-[#707070]">Renews Jun 12, 2026 · Platform fee 5% on member sales</p>
+        </div>
+        <div class="grid grid-cols-3 gap-4 text-[13px] flex-1 min-w-[260px]">
+          <div><p class="text-[11px] uppercase tracking-wide text-[#707070]">Members</p><p class="font-semibold mt-0.5">12,480 / 10,000</p></div>
+          <div><p class="text-[11px] uppercase tracking-wide text-[#707070]">AI credits</p><p class="font-semibold mt-0.5">47,820 / 100K</p></div>
+          <div><p class="text-[11px] uppercase tracking-wide text-[#707070]">Next bill</p><p class="font-semibold mt-0.5">$199 + $24 overage</p></div>
+        </div>
+      </section>
+
+      <!-- KPI cards -->
+      <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[12px] uppercase tracking-wide text-[#707070] font-semibold">MRR</p>
+            <div class="w-7 h-7 rounded-lg bg-[#e8ebf8] text-[#142885] flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+          </div>
+          <p class="text-[26px] font-extrabold tracking-tight leading-[30px] tabular-nums">$8,420</p>
+          <p class="text-[12px] text-[#06c167] mt-1 font-medium">+12% vs last month</p>
+        </div>
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[12px] uppercase tracking-wide text-[#707070] font-semibold">Paying members</p>
+            <div class="w-7 h-7 rounded-lg bg-[#f5f6f9] text-[#404040] flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></div>
+          </div>
+          <p class="text-[26px] font-extrabold tracking-tight leading-[30px] tabular-nums">142</p>
+          <p class="text-[12px] text-[#707070] mt-1">+8 this week</p>
+        </div>
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[12px] uppercase tracking-wide text-[#707070] font-semibold">GMV (this month)</p>
+            <div class="w-7 h-7 rounded-lg bg-[#f5f6f9] text-[#404040] flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></div>
+          </div>
+          <p class="text-[26px] font-extrabold tracking-tight leading-[30px] tabular-nums">$24,180</p>
+          <p class="text-[12px] text-[#707070] mt-1">Across 3 products</p>
+        </div>
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[12px] uppercase tracking-wide text-[#707070] font-semibold">Net payouts</p>
+            <div class="w-7 h-7 rounded-lg bg-[#f5f6f9] text-[#404040] flex items-center justify-center"><i data-lucide="banknote" class="w-4 h-4"></i></div>
+          </div>
+          <p class="text-[26px] font-extrabold tracking-tight leading-[30px] tabular-nums">$22,971</p>
+          <p class="text-[12px] text-[#707070] mt-1">After 5% platform fee</p>
+        </div>
+      </section>
+
+      <!-- AI credits usage bar -->
+      <section class="card p-5">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-semibold text-[15px]">AI credit wallet</h2>
+          <button class="btn btn-ghost !py-1.5">Top-up</button>
+        </div>
+        <div class="match-bar h-3 mb-2"><span style="width:48%"></span></div>
+        <div class="flex justify-between text-[12px] text-[#707070]"><span>47,820 used</span><span>100,000 included · Soft cap at 80K</span></div>
+        <p class="text-[12px] text-[#707070] mt-3"><i data-lucide="info" class="inline w-3.5 h-3.5"></i> Overages bill from your wallet at <strong>1,000 credits = $10</strong>. <a href="premium.html" class="text-[#1c39bb] underline">See pricing</a>.</p>
+      </section>
+
+      <div class="grid md:grid-cols-2 gap-5">
+        <!-- Products -->
+        <section class="card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-[18px] font-bold tracking-tight">Products & subscriptions</h2>
+            <button class="btn btn-primary !py-1.5"><i data-lucide="plus" class="w-4 h-4"></i>Add</button>
+          </div>
+          <table class="w-full text-[14px]">
+            <thead class="text-[11px] uppercase text-[#707070]"><tr><th class="text-left py-2">Name</th><th class="text-left py-2">Price</th><th class="text-left py-2">Buyers</th><th class="text-left py-2">Status</th></tr></thead>
+            <tbody id="products" class="divide-y divide-[#f2f2f2]"></tbody>
+          </table>
+        </section>
+
+        <!-- Payouts -->
+        <section class="card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-[18px] font-bold tracking-tight">Recent payouts</h2>
+            <button class="text-[12px] text-[#1c39bb] font-semibold">View all →</button>
+          </div>
+          <table class="w-full text-[14px]">
+            <thead class="text-[11px] uppercase text-[#707070]"><tr><th class="text-left py-2">Date</th><th class="text-left py-2">Amount</th><th class="text-left py-2">Status</th><th class="text-left py-2">To</th></tr></thead>
+            <tbody id="payouts" class="divide-y divide-[#f2f2f2]"></tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- Coupons -->
+      <section class="card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-[18px] font-bold tracking-tight">Coupons</h2>
+          <button class="btn btn-primary !py-1.5"><i data-lucide="plus" class="w-4 h-4"></i>New coupon</button>
+        </div>
+        <table class="w-full text-[14px]">
+          <thead class="text-[11px] uppercase text-[#707070]"><tr><th class="text-left py-2">Code</th><th class="text-left py-2">Discount</th><th class="text-left py-2">Uses</th><th class="text-left py-2">Expires</th></tr></thead>
+          <tbody id="coupons" class="divide-y divide-[#f2f2f2]"></tbody>
+        </table>
+      </section>
+
+      <!-- Stripe Connect status -->
+      <section class="rounded-[16px] p-6 text-white" style="background: linear-gradient(135deg, #635BFF, #312e81);">
+        <div class="flex flex-wrap items-center gap-5">
+          <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center font-bold">$</div>
+          <div class="flex-1 min-w-[260px]">
+            <p class="text-[12px] uppercase tracking-wider text-white/70 font-semibold">Stripe Connect</p>
+            <p class="text-[18px] font-extrabold tracking-tight leading-[28px] mt-1">Connected · Acme AI Holdings LLC</p>
+            <p class="text-[13px] text-white/80 mt-1">Payouts daily · USD · 1.4% + $0.30 processing fee passes to buyer</p>
+          </div>
+          <a href="connectors.html" class="btn bg-white text-[#312e81] hover:bg-gray-100">Manage</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const cb = KEY.communityBilling;
+      document.getElementById("products").innerHTML = cb.products.map(p => `
+        <tr>
+          <td class="py-2.5 font-medium">${p.name}</td>
+          <td class="py-2.5">${p.price}</td>
+          <td class="py-2.5">${p.subscribers || p.buyers}</td>
+          <td class="py-2.5"><span class="chip ${p.status==='active'?'chip-green':''}">${p.status}</span></td>
+        </tr>`).join("");
+      document.getElementById("payouts").innerHTML = cb.payouts.map(p => `
+        <tr>
+          <td class="py-2.5">${p.date}</td>
+          <td class="py-2.5 font-semibold">${p.amount}</td>
+          <td class="py-2.5"><span class="chip chip-green">${p.status}</span></td>
+          <td class="py-2.5 text-[#707070]">${p.to}</td>
+        </tr>`).join("");
+      document.getElementById("coupons").innerHTML = cb.coupons.map(c => `
+        <tr>
+          <td class="py-2.5"><code class="bg-[#eef0f3] px-2 py-0.5 rounded text-[12px]">${c.code}</code></td>
+          <td class="py-2.5">${c.discount}</td>
+          <td class="py-2.5 text-[#707070]">${c.uses}</td>
+          <td class="py-2.5 text-[#707070]">${c.expires}</td>
+        </tr>`).join("");
+
+      Layout.mount({ active: "community-billing", right: false });
+      App.init();
+    </script>
+  </body>
+</html>

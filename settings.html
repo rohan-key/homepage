@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Settings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body data-page="settings">
+    <main id="page" class="px-6 py-6 max-w-[900px] mx-auto w-full flex flex-col gap-5">
+      <header>
+        <h1 class="text-[24px] font-extrabold tracking-tight leading-[40px]">Settings</h1>
+        <p class="text-[14px] text-[#707070] mt-1">Manage your account, plan, and integrations.</p>
+      </header>
+
+      <div class="grid md:grid-cols-[220px_1fr] gap-5">
+        <aside class="flex flex-col gap-1 text-[14px]">
+          <a href="#account" class="nav-link active">Account</a>
+          <a href="#billing" class="nav-link">Billing & plan</a>
+          <a href="#notifications" class="nav-link">Notifications</a>
+          <a href="#integrations" class="nav-link">Integrations</a>
+          <a href="#privacy" class="nav-link">Privacy</a>
+          <a href="#danger" class="nav-link">Danger zone</a>
+        </aside>
+
+        <div class="flex flex-col gap-4">
+          <section id="account" class="card p-6">
+            <h2 class="text-[18px] font-bold tracking-tight mb-4">Account</h2>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label class="text-[12px] uppercase tracking-wide text-[#707070]">Name</label><input class="mt-1 w-full px-3 h-10 rounded-[10px] border border-[#e1e1e1]" value="Rohan Jain"/></div>
+              <div><label class="text-[12px] uppercase tracking-wide text-[#707070]">Email</label><input class="mt-1 w-full px-3 h-10 rounded-[10px] border border-[#e1e1e1]" value="deeprathi@key.ai"/></div>
+              <div><label class="text-[12px] uppercase tracking-wide text-[#707070]">Role</label><input class="mt-1 w-full px-3 h-10 rounded-[10px] border border-[#e1e1e1]" value="Founder · Engineering"/></div>
+              <div><label class="text-[12px] uppercase tracking-wide text-[#707070]">Location</label><input class="mt-1 w-full px-3 h-10 rounded-[10px] border border-[#e1e1e1]" value="Dubai, UAE"/></div>
+            </div>
+            <div class="mt-4 flex justify-end"><button class="btn btn-primary">Save</button></div>
+          </section>
+
+          <section id="billing" class="card p-6">
+            <h2 class="text-[18px] font-bold tracking-tight mb-4">Billing & plan</h2>
+            <div class="flex items-center gap-3 p-4 rounded-[12px] bg-[#f5f6f9] border border-[#e1e1e1]">
+              <i data-lucide="gem" class="w-5 h-5 text-[#1c39bb]"></i>
+              <div class="flex-1"><p class="font-semibold text-[14px]">Free plan · 4 days of Kai trial left</p><p class="text-[12px] text-[#707070]">Upgrade to keep Kai after the trial ends.</p></div>
+              <a href="premium.html" class="btn btn-primary">See plans</a>
+            </div>
+          </section>
+
+          <section id="integrations" class="card p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-[18px] font-bold tracking-tight">Integrations</h2>
+              <a href="connectors.html" class="text-[13px] text-[#1c39bb] font-semibold hover:underline">Open Connectors →</a>
+            </div>
+            <div id="integrations-list" class="divide-y divide-[#f2f2f2]"></div>
+          </section>
+
+          <section id="danger" class="card p-6 border-red-200">
+            <h2 class="text-[18px] font-bold tracking-tight mb-2 text-red-700">Danger zone</h2>
+            <p class="text-[13px] text-[#707070] mb-3">Deleting your account permanently removes your data, communities, and conversations.</p>
+            <button class="btn btn-ghost text-red-600 border-red-200 hover:bg-red-50">Delete account</button>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const integrations = [
+        { name: "Slack",            status: "connected", desc: "Ingesting #jobs, #ai-infra, #introductions" },
+        { name: "Google Calendar",  status: "available", desc: "Auto-sync community events to your calendar" },
+        { name: "Notion",           status: "connected", desc: "32 pages synced to library · 1h ago" },
+        { name: "LinkedIn",         status: "connected", desc: "Profile enrichment active" },
+        { name: "Stripe",           status: "connected", desc: "Stripe Connect — Acme AI Holdings LLC" },
+      ];
+      document.getElementById("integrations-list").innerHTML = integrations.map(i => `
+        <div class="py-3 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-[10px] bg-[#f5f6f9] flex items-center justify-center font-bold text-[#19191b]">${i.name[0]}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2"><p class="text-[14px] font-semibold">${i.name}</p>${i.status==='connected'?'<span class="chip chip-green">Connected</span>':'<span class="chip">Available</span>'}</div>
+            <p class="text-[12px] text-[#707070]">${i.desc}</p>
+          </div>
+          <button class="btn btn-ghost">${i.status==='connected'?'Configure':'Connect'}</button>
+        </div>`).join("");
+
+      Layout.mount({ active: "settings", right: false });
+      App.init();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Home (one community)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      .check-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: white; border: 1px solid #e1e1e1; }
+      .check-row.is-done { background: #fafbff; }
+      .check-pip { width: 22px; height: 22px; border-radius: 999px; border: 1.5px solid #e1e1e1; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .check-row.is-done .check-pip { background: #06c167; border-color: #06c167; color: white; }
+      .check-row.is-done .check-label { text-decoration: line-through; color: #707070; }
+      .empty {
+        background:
+          repeating-linear-gradient(45deg, transparent 0 6px, rgba(225,225,225,0.18) 6px 7px),
+          #fafbff;
+        border: 1px dashed #e1e1e1;
+        border-radius: 14px;
+        padding: 16px;
+      }
+    </style>
+  </head>
+  <body data-page="home">
+    <main id="page" class="px-6 py-6 max-w-[940px] mx-auto w-full flex flex-col gap-6">
+
+      <!-- 1. WELCOME from the community founder — Idris is brand new -->
+      <section class="aurora rounded-[20px] border border-[#e1e1e1] p-7 fade-in" style="background:linear-gradient(180deg,#ffffff,#fafbff)">
+        <div class="aurora-mesh"></div>
+        <div class="relative">
+          <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#06c167]"></span>3 days in · welcome to Key
+          </p>
+          <h1 class="text-[28px] md:text-[32px] font-extrabold tracking-tight mt-2 leading-[1.1]">Hey <span class="bg-gradient-to-br from-[#1c39bb] to-[#0c184f] bg-clip-text text-transparent">Idris</span> — you're in <a href="community-home.html" class="underline decoration-dotted underline-offset-4">AI Builders</a>.</h1>
+          <p class="text-[14px] text-[#404040] mt-2 leading-[20px] max-w-[560px]">Kai's still learning what you care about. The fastest way to make this useful: do the 5 things below. Most members do them in their first week.</p>
+        </div>
+      </section>
+
+      <!-- 2. WELCOME from Maya (the admin) — actual personal greeting -->
+      <section class="card p-5 fade-in border-l-[3px]" style="border-left-color:#ec4899">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-300 to-rose-500 text-white flex items-center justify-center font-extrabold shrink-0">MR</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="text-[13px] font-bold">Maya Reddy</p>
+              <span class="chip chip-brand !text-[10px]">Founder & admin</span>
+              <span class="text-[11px] text-[#707070]">said hi 1 day ago</span>
+            </div>
+            <p class="text-[14px] text-[#19191b] mt-2 leading-[20px]">"Welcome to AI Builders, Idris! Drop a quick intro in #introductions when you have 30 seconds — it's the fastest way for the community to know you. And if you're hiring or looking, #jobs is the most active channel."</p>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button class="btn btn-primary !py-1.5 !text-[12px]"><i data-lucide="reply" class="w-3.5 h-3.5"></i>Reply to Maya</button>
+              <a href="community-channels.html" class="btn btn-ghost !py-1.5 !text-[12px]"><i data-lucide="hash" class="w-3.5 h-3.5"></i>Open #introductions</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. FIRST-WEEK CHECKLIST -->
+      <section class="fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">Your first week · 1 of 5 done</p>
+            <h2 class="text-[20px] font-extrabold tracking-tight mt-1">Get past the new-member feel.</h2>
+          </div>
+          <div class="relative w-12 h-12">
+            <svg viewBox="0 0 36 36" class="w-12 h-12 -rotate-90">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="#f2f2f2" stroke-width="3"/>
+              <circle cx="18" cy="18" r="15" fill="none" stroke="#1c39bb" stroke-width="3" stroke-dasharray="20 100" stroke-linecap="round"/>
+            </svg>
+            <span class="absolute inset-0 flex items-center justify-center text-[11px] font-extrabold tabular-nums">20%</span>
+          </div>
+        </header>
+        <div id="checklist" class="flex flex-col gap-2"></div>
+      </section>
+
+      <!-- 4. WHAT'S HAPPENING IN AI BUILDERS — single signal (Kai has limited data so just one curated post) -->
+      <section class="fade-in">
+        <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-3 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3 h-3 text-[#1c39bb]"></i>What's happening · pinned by admin</p>
+        <article class="card p-5 ai-shimmer">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-300 to-rose-500 text-white flex items-center justify-center font-extrabold shrink-0">MR</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1 flex-wrap">
+                <p class="text-[13px] font-bold">Maya Reddy</p>
+                <span class="text-[11px] text-[#707070]">in <a href="community-channels.html" class="text-[#1c39bb] font-semibold">#announcements</a></span>
+                <span class="text-[11px] text-[#a3a3a3]">· 2h</span>
+              </div>
+              <p class="text-[15px] font-extrabold tracking-tight leading-snug">AI Founders Mixer · Tuesday 18 May at DIFC</p>
+              <p class="text-[13px] text-[#404040] mt-1.5 leading-[20px]">Lightning talks open — 3 slots left. Reply if you want to talk for 10 min about what you're shipping.</p>
+              <div class="flex gap-2 mt-3">
+                <button class="btn btn-primary !py-1.5 !text-[12px]">RSVP — your first event</button>
+                <a href="community-channels.html" class="btn btn-ghost !py-1.5 !text-[12px]">Open thread</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <p class="text-[11px] text-[#a3a3a3] mt-2 text-center">↑ Just one for now — Kai will rank more once it knows what you click on.</p>
+      </section>
+
+      <!-- 5. PEOPLE TO MEET — picked from the community -->
+      <section class="fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">4 people to meet first</p>
+            <h2 class="text-[20px] font-extrabold tracking-tight">The shortest path into the community</h2>
+          </div>
+          <a href="community-channels.html" class="text-[13px] text-[#1c39bb] font-semibold hover:underline">All members →</a>
+        </header>
+        <div id="people" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- 6. ASK KAI — limited prompts, focused on this community -->
+      <section class="card p-5 fade-in">
+        <div class="flex items-start gap-3">
+          <div class="kai-orb-lg" style="width:36px;height:36px"></div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[14px] font-bold">Kai is new here too — try these to teach it what you care about.</p>
+            <p class="text-[12px] text-[#707070] leading-[16px]">Each chat helps it pick better recommendations next time.</p>
+            <div class="flex flex-wrap gap-1.5 mt-3" id="kai-prompts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. DISCOVER MORE COMMUNITIES — soft push to expand beyond one community -->
+      <section class="fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">When you're ready</p>
+            <h2 class="text-[20px] font-extrabold tracking-tight">2 more communities your stack overlaps with</h2>
+          </div>
+        </header>
+        <div id="discover" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- 8. EMPTY STATES — gentle, not naggy -->
+      <section class="grid md:grid-cols-3 gap-3 fade-in">
+        <div class="empty text-center">
+          <i data-lucide="briefcase" class="w-5 h-5 text-[#a3a3a3] mx-auto"></i>
+          <p class="text-[12px] font-bold mt-2">Opportunities feed</p>
+          <p class="text-[11px] text-[#707070] mt-1">Add 3 skills so Kai can pull jobs that fit you.</p>
+        </div>
+        <div class="empty text-center">
+          <i data-lucide="bookmark" class="w-5 h-5 text-[#a3a3a3] mx-auto"></i>
+          <p class="text-[12px] font-bold mt-2">Saved items</p>
+          <p class="text-[11px] text-[#707070] mt-1">Bookmark anything to come back to it.</p>
+        </div>
+        <div class="empty text-center">
+          <i data-lucide="trending-up" class="w-5 h-5 text-[#a3a3a3] mx-auto"></i>
+          <p class="text-[12px] font-bold mt-2">Your journey</p>
+          <p class="text-[11px] text-[#707070] mt-1">Streak starts day 7. Show up daily to build it.</p>
+        </div>
+      </section>
+
+      <!-- PERSONA SWITCHER -->
+      <footer class="border-t border-[#e1e1e1] pt-5 mt-2">
+        <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold text-center mb-3">Preview as a different user</p>
+        <div id="persona-switch" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+      </footer>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const oc = KEY.oneCommunity;
+
+      // Checklist
+      document.getElementById("checklist").innerHTML = oc.firstWeekChecklist.map(c => `
+        <div class="check-row ${c.done?'is-done':''}">
+          <span class="check-pip">${c.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}</span>
+          <i data-lucide="${c.icon}" class="w-4 h-4 text-[#707070] shrink-0"></i>
+          <p class="check-label flex-1 text-[13px] font-bold">${c.label}</p>
+          ${c.reward ? `<span class="chip chip-brand !text-[10px]">${c.reward}</span>` : ""}
+          ${!c.done ? `<button class="btn btn-ghost !py-1 !px-2.5 !text-[11px]">Do it</button>` : ""}
+        </div>`).join("");
+
+      // People to meet
+      document.getElementById("people").innerHTML = oc.peopleToMeet.map(p => `
+        <a href="profile-public.html" class="card p-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-px transition flex gap-3 items-start">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br ${p.color} text-white text-[12px] font-bold flex items-center justify-center shrink-0">${p.initials}</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[14px] font-bold truncate">${p.name}</p>
+            <p class="text-[11px] text-[#707070] truncate">${p.role}</p>
+            <p class="text-[12px] text-[#404040] mt-1.5 leading-[16px] flex items-start gap-1.5"><i data-lucide="sparkles" class="w-3 h-3 text-[#1c39bb] mt-0.5 shrink-0"></i>${p.why}</p>
+          </div>
+          <button class="btn btn-ghost !py-1 !px-2.5 !text-[11px]">Say hi</button>
+        </a>`).join("");
+
+      // Kai prompts
+      document.getElementById("kai-prompts").innerHTML = oc.kaiPrompts.map(p =>
+        `<button data-prompt="${p.replace(/"/g,'&quot;')}" class="chip hover:bg-[#eef0f3]"><div class="kai-orb" style="width:10px;height:10px;display:inline-block;vertical-align:middle;margin-right:4px"></div>${p}</button>`).join("");
+
+      // Discover
+      document.getElementById("discover").innerHTML = oc.discoverCommunities.map(c => `
+        <a href="community-detail.html" class="card p-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] transition flex gap-3 items-start">
+          <div class="w-10 h-10 rounded-[10px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center font-extrabold shrink-0">${c.name[0]}</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[14px] font-bold truncate">${c.name}</p>
+            <p class="text-[11px] text-[#707070]">${c.members.toLocaleString()} members</p>
+            <p class="text-[12px] text-[#404040] mt-1.5 leading-[16px]">${c.why}</p>
+          </div>
+          <button class="btn btn-ghost !py-1 !px-2.5 !text-[11px]">Visit</button>
+        </a>`).join("");
+
+      // Persona switcher
+      document.getElementById("persona-switch").innerHTML = KEY.personas.map(p => `
+        <a href="${p.href}" class="card p-3 hover:shadow-md transition flex flex-col gap-0.5 ${p.id==='light'?'ring-2 ring-[#1c39bb]':''}">
+          <p class="text-[12px] font-extrabold leading-tight">${p.label}</p>
+          <p class="text-[10px] text-[#707070] leading-[14px]">${p.sub}</p>
+        </a>`).join("");
+
+      Layout.mount({ active: "home", right: false });
+      App.init();
+    </script>
+  </body>
+</html>

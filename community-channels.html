@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Builders · #jobs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body class="h-dvh overflow-hidden bg-[#f5f6f9]">
+    <style>
+      /* mobile: server rail + channel sidebar both collapse to a single drawer */
+      @media (max-width: 768px) {
+        .cc-server-rail, .cc-channel-rail {
+          position: fixed; top: 0; left: 0;
+          height: 100dvh; z-index: 60;
+          transform: translateX(-100%);
+          transition: transform 0.25s ease;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        }
+        .cc-server-rail.is-open  { transform: translateX(0); }
+        .cc-channel-rail.is-open { transform: translateX(64px); }
+        .cc-server-rail { width: 64px; }
+        .cc-channel-rail { width: min(260px, 76vw); }
+        .cc-members-rail { display: none; }
+        .cc-thread-area  { padding-left: 16px !important; padding-right: 16px !important; }
+      }
+      /* the right rail (members) is already in a flex parent — hide on tablet for breathing room */
+      @media (max-width: 1100px) {
+        .cc-members-rail { display: none; }
+      }
+    </style>
+
+    <!-- Per-community shell — light Key aesthetic (matches the real per-community app, not Discord) -->
+    <div class="flex h-dvh">
+
+      <!-- Server icon rail (community switcher) — narrow, light, brand-toned -->
+      <div class="cc-server-rail w-[64px] bg-white border-r border-[#e1e1e1] flex flex-col items-center py-3 gap-2 shrink-0">
+        <a href="index.html" title="Back to Key home" class="w-10 h-10 rounded-[10px] hover:bg-[#f5f6f9] flex items-center justify-center text-[#404040]">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+        <div class="w-6 h-px bg-[#e1e1e1] my-1"></div>
+        <button title="AI Builders · active" class="w-10 h-10 rounded-[10px] bg-[#e8ebf8] text-[#142885] font-extrabold text-[16px] flex items-center justify-center ring-2 ring-[#1c39bb]">A</button>
+        <a href="community-channels.html?c=nestjs" title="NestJS Architects" class="w-10 h-10 rounded-[10px] bg-[#f5f6f9] text-[#404040] font-extrabold text-[16px] flex items-center justify-center hover:bg-[#eef0f3] transition">N</a>
+        <a href="community-channels.html?c=fmena" title="Founders MENA" class="w-10 h-10 rounded-[10px] bg-[#f5f6f9] text-[#404040] font-extrabold text-[16px] flex items-center justify-center hover:bg-[#eef0f3] transition">F</a>
+        <button title="Create / join community" class="w-10 h-10 rounded-[10px] border border-dashed border-[#e1e1e1] text-[#707070] hover:border-[#1c39bb] hover:text-[#1c39bb] flex items-center justify-center transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+        </button>
+        <a href="communities.html" title="Discover" class="w-10 h-10 rounded-[10px] hover:bg-[#f5f6f9] text-[#404040] flex items-center justify-center transition">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+        </a>
+      </div>
+
+      <!-- Channel sidebar — light, DM Sans, real tokens -->
+      <div class="cc-channel-rail w-[260px] bg-white border-r border-[#e1e1e1] flex flex-col shrink-0">
+        <header class="px-4 h-14 border-b border-[#e1e1e1] flex items-center justify-between">
+          <div class="min-w-0">
+            <p class="font-bold text-[14px] truncate">AI Builders</p>
+            <p class="text-[11px] text-[#707070] truncate">ai-builders.key.ai</p>
+          </div>
+          <button class="p-1 rounded hover:bg-[#f5f6f9] text-[#707070]"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+        </header>
+
+        <!-- Tabs: ALL / CHANNELS / DMs (matches the real chat-sidebar-header-and-tab) -->
+        <div id="srv-tabs" class="flex gap-1 p-2 border-b border-[#e1e1e1]"></div>
+
+        <!-- Search -->
+        <div class="px-2 py-2 border-b border-[#e1e1e1]">
+          <div class="flex items-center gap-2 px-2 h-7 rounded-md bg-[#f5f6f9] text-[12px]">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-[#707070]"></i>
+            <input placeholder="Search channels…" class="flex-1 outline-none bg-transparent placeholder:text-[#a3a3a3]"/>
+          </div>
+        </div>
+
+        <!-- Per-community feature shortcuts (Home / Kai / Library / Opportunities / Members) -->
+        <div class="px-2 py-2 border-b border-[#e1e1e1] space-y-0.5 text-[13px]">
+          <a href="community-home.html" class="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-[#f5f6f9] text-[#404040]"><i data-lucide="home" class="w-3.5 h-3.5 text-[#707070]"></i><span class="flex-1">Community home</span></a>
+          <a href="kai-chat.html" class="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-[#f5f6f9] text-[#404040]">
+            <div class="kai-orb shrink-0" style="width:14px;height:14px"></div>
+            <span class="flex-1">Community Kai</span>
+          </a>
+          <a href="library.html" class="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-[#f5f6f9] text-[#404040]"><i data-lucide="book-open" class="w-3.5 h-3.5 text-[#707070]"></i><span class="flex-1">Library</span><span class="text-[10px] text-[#a3a3a3]">147</span></a>
+          <a href="opportunities.html" class="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-[#f5f6f9] text-[#404040]"><i data-lucide="rocket" class="w-3.5 h-3.5 text-[#707070]"></i><span class="flex-1">Opportunities</span><span class="text-[10px] text-[#a3a3a3]">12</span></a>
+          <a href="roles.html" class="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-[#f5f6f9] text-[#404040]"><i data-lucide="users" class="w-3.5 h-3.5 text-[#707070]"></i><span class="flex-1">Members</span><span class="text-[10px] text-[#a3a3a3]">12.4k</span></a>
+        </div>
+
+        <!-- Categories accordion — channels grouped, drag-to-reorder hint -->
+        <div id="cat-list" class="flex-1 overflow-y-auto py-2 text-[13px]"></div>
+
+        <!-- Bottom user strip (Discord-style affordance, Key palette) -->
+        <div class="px-3 py-2 border-t border-[#e1e1e1] flex items-center gap-2 bg-white">
+          <div class="relative shrink-0">
+            <div class="w-8 h-8 rounded-full bg-[#19191b] text-white text-[11px] font-bold flex items-center justify-center">RJ</div>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#06c167] rounded-full border-2 border-white"></span>
+          </div>
+          <div class="flex-1 min-w-0"><p class="text-[12px] font-bold truncate">Rohan J.</p><p class="text-[10px] text-[#707070]">Owner · Online</p></div>
+          <button class="p-1.5 rounded hover:bg-[#f5f6f9] text-[#707070]" title="Mute"><i data-lucide="mic" class="w-3.5 h-3.5"></i></button>
+          <a href="settings.html" class="p-1.5 rounded hover:bg-[#f5f6f9] text-[#707070]" title="Settings"><i data-lucide="settings" class="w-3.5 h-3.5"></i></a>
+        </div>
+      </div>
+
+      <!-- Main: channel header + thread + composer -->
+      <div class="flex-1 flex flex-col min-w-0 bg-white">
+        <header class="px-3 sm:px-5 h-14 border-b border-[#e1e1e1] flex items-center gap-2 shrink-0">
+          <button id="cc-menu" class="md:hidden w-8 h-8 rounded-[8px] hover:bg-[#f5f6f9] flex items-center justify-center" title="Channels"><i data-lucide="menu" class="w-4 h-4"></i></button>
+          <i data-lucide="hash" class="w-5 h-5 text-[#707070]"></i>
+          <p class="font-bold text-[15px]">jobs</p>
+          <span class="chip chip-brand hidden sm:inline-flex">Kai-ingested</span>
+          <span class="text-[12px] text-[#707070] ml-1 hidden md:inline">980 members · auto-extracts opportunities</span>
+          <div class="flex-1"></div>
+          <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="bell" class="w-4 h-4"></i></button>
+          <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="pin" class="w-4 h-4"></i></button>
+          <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="users" class="w-4 h-4"></i></button>
+          <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="search" class="w-4 h-4"></i></button>
+          <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+        </header>
+
+        <div class="flex flex-1 min-h-0">
+          <div id="thread" class="cc-thread-area flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4 min-w-0"></div>
+
+          <!-- Members rail -->
+          <aside class="cc-members-rail w-[260px] shrink-0 border-l border-[#e1e1e1] bg-[#f5f6f9] overflow-y-auto p-4 flex flex-col gap-5">
+            <div>
+              <h3 class="font-bold text-[12px] mb-2 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1c39bb]"></i>Channel Kai summary</h3>
+              <div class="card p-3 text-[12px] text-[#404040] leading-[18px]">Today in <strong>#jobs</strong>: 4 senior roles, 1 founding-engineer ask, 2 mentor offers. Most relevant to you: Acme AI senior backend (96%).</div>
+            </div>
+            <div>
+              <h3 class="font-bold text-[12px] mb-2">Pinned</h3>
+              <div id="pinned" class="space-y-2"></div>
+            </div>
+            <div>
+              <h3 class="font-bold text-[12px] mb-2 flex items-center justify-between">Members <span class="text-[#707070] font-normal">980</span></h3>
+              <div id="member-list" class="space-y-1 text-[13px]"></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="border-t border-[#e1e1e1] p-3 shrink-0">
+          <form onsubmit="event.preventDefault();this.querySelector('input').value='';" class="flex gap-2 items-end">
+            <div class="flex-1 flex items-center gap-1 px-2 py-1 rounded-[12px] border border-[#e1e1e1] bg-white">
+              <button type="button" class="w-8 h-8 rounded-lg hover:bg-[#f5f6f9] text-[#707070] flex items-center justify-center" title="Upload"><i data-lucide="paperclip" class="w-4 h-4"></i></button>
+              <input placeholder="Message #jobs" class="flex-1 outline-none px-1 py-2 text-[14px]" />
+              <button type="button" class="w-8 h-8 rounded-lg hover:bg-[#f5f6f9] text-[#707070] flex items-center justify-center" title="Emoji"><i data-lucide="smile" class="w-4 h-4"></i></button>
+              <button type="button" class="w-8 h-8 rounded-lg hover:bg-[#f5f6f9] text-[#707070] flex items-center justify-center" title="Mention"><i data-lucide="at-sign" class="w-4 h-4"></i></button>
+              <button type="button" class="w-8 h-8 rounded-lg hover:bg-[#f5f6f9] flex items-center justify-center" title="Ask Kai to draft"><div class="kai-orb" style="width:18px;height:18px"></div></button>
+            </div>
+            <button class="btn btn-primary !py-2.5"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const cc = KEY.communityChannels;
+
+      // Server tabs (ALL / CHANNELS / DMs) — light pills
+      document.getElementById("srv-tabs").innerHTML = cc.tabs.map((t,i) => `
+        <button class="flex-1 py-1 rounded-md text-[12px] font-bold ${i===0?'bg-[#19191b] text-white':'text-[#707070] hover:text-[#19191b] hover:bg-[#f5f6f9]'}">${t.label}</button>
+      `).join("");
+
+      // Categories accordion
+      function chanItem(c) {
+        const icon = c.type === "voice" ? "volume-2" : (c.locked ? "lock" : "hash");
+        const isActive = c.id === "jobs";
+        return `
+          <a href="community-channels.html?ch=${c.id}" class="group flex items-center gap-2 px-2 py-1 rounded-md ${isActive?'bg-[#e8ebf8] text-[#142885] font-semibold':'text-[#404040] hover:bg-[#f5f6f9]'}">
+            <i data-lucide="${icon}" class="w-3.5 h-3.5 ${isActive?'text-[#142885]':'text-[#707070]'}"></i>
+            <span class="flex-1 truncate">${c.name}</span>
+            ${c.unread ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#1c39bb] text-white">${c.unread}</span>` : ""}
+            ${c.badge ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#e8ebf8] text-[#142885]">${c.badge}</span>` : ""}
+            ${c.type === "voice" && c.users ? `<span class="text-[10px] text-[#06c167] font-semibold">${c.users}</span>` : ""}
+          </a>`;
+      }
+      document.getElementById("cat-list").innerHTML = cc.categories.map(cat => `
+        <details open class="px-2 group">
+          <summary class="flex items-center gap-1 px-1 py-1 cursor-pointer text-[10px] uppercase tracking-wider text-[#707070] font-bold">
+            <i data-lucide="chevron-down" class="w-3 h-3 transition"></i>
+            <span class="flex-1">${cat.name}</span>
+            <button class="opacity-0 group-hover:opacity-100" title="Add channel"><i data-lucide="plus" class="w-3 h-3"></i></button>
+          </summary>
+          <div class="space-y-0.5 mt-1">${cat.channels.map(chanItem).join("")}</div>
+        </details>
+      `).join("");
+
+      // Thread (jobs channel messages)
+      document.getElementById("thread").innerHTML = cc.messages.jobs.map(m => {
+        if (m.isKai) return `
+          <div class="flex gap-3 items-start">
+            <div class="kai-orb shrink-0"></div>
+            <div class="flex-1 min-w-0 bg-[#e8ebf8] rounded-[12px] p-3 border border-[#b9c2ea]">
+              <div class="flex items-center gap-2 mb-1"><span class="font-bold text-[13px] text-[#142885]">Community Kai</span><span class="chip chip-brand !text-[10px]">${m.chip}</span><span class="text-[11px] text-[#707070]">${m.time}</span></div>
+              <p class="text-[14px] text-[#19191b]">${m.text}</p>
+              <div class="flex gap-2 mt-2"><a href="opportunity-detail.html" class="btn btn-ghost !py-1 !px-2 !text-[12px]">View opportunity →</a></div>
+            </div>
+          </div>`;
+        const reactions = (m.reactions || []).map(r => `<span class="chip !text-[12px] !py-0.5 !px-2 hover:bg-[#eef0f3]">${r.e} ${r.n}</span>`).join("");
+        return `
+          <div class="flex gap-3 items-start hover:bg-[#fafafa] -mx-2 px-2 py-1 rounded">
+            <div class="w-9 h-9 rounded-[10px] bg-gradient-to-br ${m.color} text-white flex items-center justify-center font-bold text-[12px] shrink-0">${m.initials}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2"><span class="font-bold text-[13px]">${m.author}</span><span class="text-[11px] text-[#707070]">${m.time}</span></div>
+              <p class="text-[14px] text-[#19191b] mt-0.5">${m.text}</p>
+              ${reactions ? `<div class="flex gap-1.5 mt-2">${reactions}</div>` : ""}
+              ${m.threadCount ? `<button class="text-[12px] text-[#1c39bb] mt-1 font-bold flex items-center gap-1 hover:underline"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i>${m.threadCount} replies</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+
+      // Pinned
+      document.getElementById("pinned").innerHTML = cc.pinned.map(p => `
+        <a href="library.html" class="block card p-2.5 hover:shadow-[0_2px_8px_rgba(0,0,0,0.06)] transition">
+          <p class="text-[12px] font-semibold truncate">${p.title}</p>
+          <p class="text-[11px] text-[#707070]">${p.author} · ${p.when}</p>
+        </a>`).join("");
+
+      // Members
+      const presenceColor = { online: "bg-[#06c167]", away: "bg-[#fc823a]", offline: "bg-gray-300" };
+      document.getElementById("member-list").innerHTML = cc.members.map(m => `
+        <a href="profile.html" class="flex items-center gap-2 px-2 py-1 rounded hover:bg-white">
+          <span class="relative">
+            <span class="w-6 h-6 rounded-full bg-gradient-to-br ${m.color} text-white text-[10px] font-bold flex items-center justify-center">${m.initials}</span>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 ${presenceColor[m.presence]} rounded-full border-2 border-[#f5f6f9]"></span>
+          </span>
+          <span class="flex-1 truncate text-[12px]">${m.name}</span>
+          <span class="text-[10px] text-[#707070]">${m.role}</span>
+        </a>`).join("");
+
+      // Mobile: open server + channel rails together; close on thread tap
+      const sr = document.querySelector(".cc-server-rail");
+      const cr = document.querySelector(".cc-channel-rail");
+      const thr = document.getElementById("thread");
+      const open = () => { sr.classList.add("is-open"); cr.classList.add("is-open"); };
+      const close = () => { sr.classList.remove("is-open"); cr.classList.remove("is-open"); };
+      document.getElementById("cc-menu")?.addEventListener("click", () => sr.classList.contains("is-open") ? close() : open());
+      thr.addEventListener("click", close);
+
+      lucide.createIcons();
+    </script>
+  </body>
+</html>

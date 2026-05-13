@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Opportunities</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body data-page="opportunities">
+    <main id="page" class="px-6 py-6 max-w-[1000px] mx-auto w-full flex flex-col gap-5">
+      <header>
+        <h1 class="text-[24px] font-extrabold tracking-tight leading-[40px]">Opportunities</h1>
+        <p class="text-[14px] text-[#707070] mt-1">Curated by Kai · 18 new since yesterday</p>
+      </header>
+
+      <!-- Filter bar -->
+      <div class="card p-3 flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2 px-3 h-9 rounded-[10px] bg-[#eef0f3] flex-1 min-w-[200px]">
+          <i data-lucide="search" class="w-4 h-4 text-[#707070]"></i>
+          <input placeholder="Filter title, company, skill…" class="flex-1 outline-none bg-transparent text-[13px]" />
+        </div>
+        <button class="btn btn-ghost"><i data-lucide="map-pin" class="w-4 h-4"></i>Dubai, UAE</button>
+        <button class="btn btn-ghost"><i data-lucide="briefcase" class="w-4 h-4"></i>Senior</button>
+        <button class="btn btn-ghost"><i data-lucide="banknote" class="w-4 h-4"></i>$100K+</button>
+        <button class="btn btn-ghost"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>More</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex gap-1 flex-wrap border-b border-[#e1e1e1] pb-3" data-tabs="#opps">
+        <button data-tab="jobs" class="tab active">Jobs · 5</button>
+        <button data-tab="events" class="tab">Events</button>
+        <button data-tab="grants" class="tab">Grants</button>
+        <button data-tab="courses" class="tab">Courses</button>
+        <button data-tab="startups" class="tab">Startups</button>
+      </div>
+
+      <div id="opps" class="flex flex-col gap-3"></div>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      function jobCard(j) {
+        return `
+          <a href="opportunity-detail.html" class="card p-5 hover:shadow-md transition block">
+            <div class="flex flex-wrap gap-4 items-start">
+              <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-indigo-100 to-violet-100 flex items-center justify-center font-semibold text-[18px]">${j.company[0]}</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <p class="font-semibold text-[16px]">${j.title}</p>
+                  <span class="chip chip-green">${j.match}% match</span>
+                </div>
+                <p class="text-[13px] text-[#707070]">${j.company} · ${j.loc} · ${j.salary} · ${j.posted}</p>
+                <div class="flex flex-wrap gap-1.5 mt-2">${j.tags.map(t=>`<span class="chip !py-0.5">${t}</span>`).join("")}</div>
+              </div>
+              <div class="flex gap-2">
+                <button data-save class="btn btn-ghost !py-1.5 !px-3"><i data-lucide="bookmark" class="w-4 h-4"></i></button>
+                <button class="btn btn-primary !py-1.5">Apply</button>
+              </div>
+            </div>
+          </a>`;
+      }
+      function row(icon, hue, title, sub, cta) {
+        return `
+          <div class="card p-4 flex items-center gap-4">
+            <div class="w-10 h-10 rounded-lg ${hue} flex items-center justify-center"><i data-lucide="${icon}" class="w-5 h-5"></i></div>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-[15px]">${title}</p>
+              <p class="text-[12px] text-[#707070]">${sub}</p>
+            </div>
+            <button class="btn btn-ghost !py-1.5">${cta}</button>
+          </div>`;
+      }
+      const panels = {
+        jobs: KEY.opportunities.jobs.map(jobCard).join(""),
+        events: KEY.opportunities.events.map(e => row("calendar", "bg-[#f5f6f9] text-[#404040]", e.title, `${e.host} · ${e.date} · ${e.going} going`, "RSVP")).join(""),
+        grants: KEY.opportunities.grants.map(g => row("banknote", "bg-[#f5f6f9] text-[#404040]", g.title, `${g.host} · ${g.amount} · Deadline ${g.deadline}`, "Apply")).join(""),
+        courses: KEY.opportunities.courses.map(c => row("graduation-cap", "bg-[#f5f6f9] text-[#404040]", c.title, `${c.host} · ${c.date}`, "Start")).join(""),
+        startups: KEY.opportunities.startups.map(s => row("rocket", "bg-[#e8ebf8] text-[#142885]", s.title, `${s.host} · ${s.amount} · ${s.deadline}`, "View")).join(""),
+      };
+      const initial = new URLSearchParams(location.search).get("tab") || "jobs";
+      document.getElementById("opps").innerHTML = Object.entries(panels)
+        .map(([k, html]) => `<div data-panel="${k}" class="${k===initial?'':'hidden'} flex-col gap-3">${html}</div>`).join("");
+      if (initial !== "jobs") {
+        document.querySelectorAll("[data-tab]").forEach((t) => t.classList.toggle("active", t.dataset.tab === initial));
+      }
+
+      Layout.mount({ active: "opportunities", right: true });
+      App.init();
+    </script>
+  </body>
+</html>

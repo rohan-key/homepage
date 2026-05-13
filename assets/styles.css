@@ -1,0 +1,498 @@
+/*
+ * Key.ai Design System 3.0 — prototype tokens.
+ * Mirrors community/apps/web/tailwind-configs/{colors,font-size,border-radius,spacing,box-shadow}.ts
+ * and theme.css (--container-background-primary, --color-secondary, --container-border, etc.)
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap");
+
+:root {
+  /* Surfaces */
+  --background: #f5f6f9;                /* theme-default / zinc — body bg */
+  --container-bg-primary: rgba(255, 255, 255, 0.8); /* glassy card bg */
+  --container-bg-solid: #ffffff;
+  --container-border: #e1e1e1;
+  --container-divider: #f2f2f2;
+  --subtle-surface-border: #e6e6e6;
+
+  /* Foreground */
+  --color-primary: #19191b;             /* hsl(240 5.9% 10%) */
+  --color-secondary: #707070;
+  --color-tertiary: rgba(0, 0, 0, 0.5);
+
+  /* Brand ramp (#1C39BB family) */
+  --brand-50: #e8ebf8;
+  --brand-100: #b9c2ea;
+  --brand-200: #97a4e0;
+  --brand-300: #677ad1;
+  --brand-400: #4961c9;
+  --brand-500: #1c39bb;
+  --brand-600: #1934aa;
+  --brand-700: #142885;
+  --brand-800: #0f1f67;
+  --brand-900: #0c184f;
+
+  /* Status — danger / warning / success / info */
+  --danger-50: #fff0ee;
+  --danger-100: #ffe1de;
+  --danger-500: #f83446;
+  --danger-600: #de1135;
+  --warning-50: #fff0e9;
+  --warning-100: #fee2d4;
+  --warning-500: #e65300;
+  --success-50: #eaf6ed;
+  --success-100: #d3efda;
+  --success-400: #06c167;
+  --success-500: #009a51;
+  --info-50: #eff4fe;
+  --info-500: #068bee;
+  --info-600: #266ef1;
+
+  /* Buttons */
+  --button-bg: #000;
+  --button-color: #fff;
+  --button-border-color: #e1e1e1;
+  --button-color-secondary: linear-gradient(0deg, #fff 0%, #f5f6f9 100%);
+
+  /* Shadows — three families: subtle / blur / strong */
+  --shadow-subtle-sm: 0 1px 0 0 rgba(0, 0, 0, 0.03), 0 2px 2px 0 rgba(0, 0, 0, 0.03), 0 5px 5px 0 rgba(0, 0, 0, 0.05);
+  --shadow-subtle-md: 0 1px 0 0 rgba(0, 0, 0, 0.03), 0 4px 4px 0 rgba(0, 0, 0, 0.05), 0 8px 8px 0 rgba(0, 0, 0, 0.05);
+  --shadow-blur-sm:  0 1px 0 0 rgba(0, 0, 0, 0.05), 0 4px 4px 0 rgba(0, 0, 0, 0.05), 0 10px 10px 0 rgba(0, 0, 0, 0.10);
+  --shadow-blur-md:  0 2px 4px 0 rgba(0, 0, 0, 0.10), 0 5px 10px 0 rgba(0, 0, 0, 0.10), 0 15px 30px 0 rgba(0, 0, 0, 0.15);
+  --shadow-strong-md:0 2px 4px 0 rgba(0, 0, 0, 0.10), 0 5px 10px 0 rgba(0, 0, 0, 0.10), 0 10px 20px 0 rgba(0, 0, 0, 0.20);
+
+  /* Radii (token names: 4 / 6 / 8 / sm=12 / md=16 / lg=20 / xl=24 / 2xl=28 / 3xl=32) */
+  --radius-4: 0.25rem;
+  --radius-6: 0.375rem;
+  --radius-8: 0.5rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+}
+
+html,
+body {
+  font-family: "DM Sans", "Tofu", system-ui, -apple-system, sans-serif;
+  background: var(--background);
+  color: var(--color-primary);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* "Serif" headlines map to DM Sans 800 (display family in design system) */
+.font-serif {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* ── Cards & surfaces ───────────────────────────────────────── */
+.card {
+  background: var(--container-bg-solid);
+  border: 1px solid var(--container-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-subtle-sm);
+}
+.card-glass {
+  background: var(--container-bg-primary);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--container-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-subtle-sm);
+}
+.card-soft {
+  background: var(--background);
+  border-radius: var(--radius-md);
+}
+.divider {
+  height: 1px;
+  background: var(--container-divider);
+  width: 100%;
+}
+
+/* ── Chips ─────────────────────────────────────────────────── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--background);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #333;
+  font-weight: 500;
+  line-height: 16px;
+}
+.chip-brand   { background: var(--brand-50);    color: var(--brand-700); }
+.chip-kai     { background: var(--brand-50);    color: var(--brand-700); }
+.chip-green   { background: var(--success-100); color: #166c3b; }
+.chip-amber   { background: var(--warning-100); color: var(--warning-500); }
+.chip-red     { background: var(--danger-100);  color: var(--danger-600); }
+.chip-info    { background: var(--info-50);     color: var(--info-600); }
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-8);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: var(--button-bg);
+  color: var(--button-color);
+}
+.btn-primary:hover { background: #2a2a2a; }
+.btn-ghost,
+.btn-secondary {
+  background: var(--button-color-secondary);
+  color: var(--color-primary);
+  border: 1px solid var(--button-border-color);
+}
+.btn-ghost:hover { background: #f5f6f9; }
+.btn-kai {
+  background: var(--brand-500);
+  color: white;
+}
+.btn-kai:hover { background: var(--brand-600); }
+
+/* ── Nav ──────────────────────────────────────────────────── */
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-8);
+  color: #404040;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.nav-link:hover { background: #eef0f3; }
+.nav-link.active {
+  background: var(--color-primary);
+  color: white;
+}
+.nav-link.active svg { color: white; }
+
+/* ── Kai brand orb (uses brand ramp, not random indigo) ───── */
+.kai-orb {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, var(--brand-300), var(--brand-500) 55%, var(--brand-700));
+  box-shadow: 0 0 12px rgba(28, 57, 187, 0.4);
+  flex-shrink: 0;
+}
+.kai-orb-lg {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, var(--brand-300), var(--brand-500) 55%, var(--brand-700));
+  box-shadow: 0 0 24px rgba(28, 57, 187, 0.45);
+  flex-shrink: 0;
+}
+
+/* ── Tabs ─────────────────────────────────────────────────── */
+.tab {
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-secondary);
+  border-radius: var(--radius-8);
+  cursor: pointer;
+  letter-spacing: -0.01em;
+}
+.tab.active {
+  background: var(--color-primary);
+  color: white;
+}
+.tab:hover:not(.active) {
+  background: #eef0f3;
+  color: var(--color-primary);
+}
+
+/* ── Match bar (used on opportunity cards) ────────────────── */
+.match-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--container-divider);
+  overflow: hidden;
+}
+.match-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand-500), var(--success-400));
+}
+
+/* ── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #d4d4d4; border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+.fade-in { animation: fade-in 0.25s ease; }
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Cmd-K search modal ───────────────────────────────────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 15, 15, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 80;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+}
+.modal-backdrop.open { display: flex; }
+
+/* ── Responsive sidebars ──────────────────────────────────── */
+/* Sidebars slide off-screen below their breakpoints; a hamburger / bell-button toggles them */
+@media (max-width: 1024px) {
+  #left-sidebar {
+    position: fixed; top: 56px; left: 0;
+    height: calc(100dvh - 56px);
+    z-index: 60;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  #left-sidebar.is-open { transform: translateX(0); }
+}
+@media (max-width: 1280px) {
+  #right-sidebar {
+    position: fixed; top: 56px; right: 0;
+    width: 320px;
+    height: calc(100dvh - 56px);
+    z-index: 60;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    box-shadow: -8px 0 32px rgba(0,0,0,0.12);
+  }
+  #right-sidebar.is-open { transform: translateX(0); }
+}
+
+/* Backdrop while a drawer is open */
+.drawer-backdrop {
+  position: fixed; inset: 56px 0 0 0;
+  background: rgba(15,15,15,0.4);
+  backdrop-filter: blur(2px);
+  z-index: 55;
+  display: none;
+}
+.drawer-backdrop.is-open { display: block; }
+
+/* Show hamburger / right-rail-toggle only on small viewports */
+.mobile-only { display: none; }
+@media (max-width: 1024px) { .mobile-only { display: inline-flex; } }
+@media (max-width: 1280px) { .tablet-only { display: inline-flex; } }
+.desktop-only { display: inline-flex; }
+@media (max-width: 1024px) { .desktop-only { display: none; } }
+.tablet-only { display: none; }
+
+/* ── Mobile bottom nav (≤640px only) ──────────────────────── */
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  z-index: 50;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--container-border);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) 4px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+}
+.bottom-nav a {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  color: #707070;
+  font-size: 10px; font-weight: 700;
+  position: relative;
+}
+.bottom-nav a.active { color: #19191b; }
+.bottom-nav a.active svg { color: #1c39bb; }
+.bottom-nav a .badge {
+  position: absolute; top: 4px; right: calc(50% - 18px);
+  min-width: 16px; height: 16px;
+  padding: 0 4px;
+  background: #1c39bb;
+  color: white;
+  border-radius: 999px;
+  font-size: 9px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-variant-numeric: tabular-nums;
+  border: 2px solid white;
+}
+@media (max-width: 640px) {
+  .bottom-nav { display: grid; }
+  body { padding-bottom: 64px; } /* clear the bottom nav */
+}
+
+/* ── Top nav: tighten on mobile ───────────────────────────── */
+@media (max-width: 640px) {
+  header.sticky #search-open kbd { display: none; }
+  header.sticky #search-open span { display: none; }
+  header.sticky #search-open { width: 36px; padding: 0; justify-content: center; flex: 0 0 auto; }
+}
+
+/* ── Generic page-content adjustments ────────────────────── */
+@media (max-width: 640px) {
+  h1.text-\[44px\], h1.text-\[40px\] { font-size: 30px !important; line-height: 34px !important; }
+  main#page { padding-left: 12px !important; padding-right: 12px !important; padding-top: 12px !important; }
+}
+
+/* ──────────────────────────────────────────────────────── */
+/* 2026 AI-product layer — present on every page          */
+/* ──────────────────────────────────────────────────────── */
+
+/* Floating "Ask Kai" — persistent ambient AI presence */
+.kai-fab-wrap { position: fixed; right: 20px; bottom: 20px; z-index: 45; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+@media (max-width: 640px) { .kai-fab-wrap { right: 14px; bottom: 80px; } }
+
+.kai-fab {
+  width: 52px; height: 52px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, #a78bfa, #6366f1 55%, #1c39bb);
+  box-shadow: 0 4px 24px rgba(28,57,187,0.42);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: white;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  position: relative;
+}
+.kai-fab::before {
+  content:""; position:absolute; inset:-4px;
+  border-radius: 999px;
+  background: conic-gradient(from 0deg, rgba(167,139,250,0), rgba(99,102,241,0.45), rgba(236,72,153,0.4), rgba(167,139,250,0));
+  filter: blur(8px);
+  opacity: 0.6;
+  animation: fabAura 6s linear infinite;
+  z-index: -1;
+}
+@keyframes fabAura { to { transform: rotate(360deg); } }
+.kai-fab:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 6px 32px rgba(28,57,187,0.55); }
+
+.kai-fab-pop {
+  position: absolute; right: 0; bottom: 64px;
+  width: 360px; max-width: calc(100vw - 28px);
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(225,225,225,0.7);
+  border-radius: 18px;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.12);
+  padding: 14px;
+  display: none;
+  transform-origin: bottom right;
+  animation: popUp 0.18s ease;
+}
+.kai-fab-pop.is-open { display: block; }
+@keyframes popUp { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+.kai-fab-pop textarea {
+  width: 100%; min-height: 56px; resize: none;
+  padding: 8px 10px;
+  border: 1px solid #e1e1e1; border-radius: 10px;
+  background: white; outline: none;
+  font: 14px / 20px "DM Sans", sans-serif;
+}
+.kai-fab-pop textarea:focus { border-color: #1c39bb; box-shadow: 0 0 0 3px rgba(28,57,187,0.10); }
+.kai-fab-pop .pchip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px;
+  background: white; border: 1px solid #e1e1e1; border-radius: 999px;
+  font-size: 11px; font-weight: 600; color: #404040;
+  cursor: pointer; transition: all 0.15s ease;
+}
+.kai-fab-pop .pchip:hover { border-color: #1c39bb; color: #142885; }
+
+/* Glass surface utility (use on right-rail cards, AI-touched cards) */
+.glass {
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(225,225,225,0.7);
+  border-radius: 16px;
+}
+
+/* AI shimmer — applied to Kai-surfaced content edges */
+.ai-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.ai-shimmer::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(110deg, transparent 30%, rgba(99,102,241,0.5) 50%, transparent 70%);
+  background-size: 250% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  animation: aiShimmer 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes aiShimmer { 0% { background-position: 200% 0%; } 100% { background-position: -200% 0%; } }
+
+/* Aurora hero background — for community-home & similar moments */
+.aurora {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.aurora-mesh {
+  position: absolute; inset: -30%;
+  background:
+    radial-gradient(40% 50% at 80% 20%, rgba(99,102,241,0.35), transparent 60%),
+    radial-gradient(50% 60% at 20% 90%, rgba(168,139,250,0.30), transparent 60%),
+    radial-gradient(30% 40% at 60% 50%, rgba(56,189,248,0.18), transparent 70%);
+  filter: blur(50px);
+  animation: auroraDrift 24s ease-in-out infinite alternate;
+  z-index: 0;
+}
+@keyframes auroraDrift {
+  0%   { transform: translate(0, 0) scale(1) rotate(0deg); }
+  50%  { transform: translate(-3%, 3%) scale(1.06) rotate(6deg); }
+  100% { transform: translate(2%, -1%) scale(0.97) rotate(-4deg); }
+}
+.aurora > * { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .aurora-mesh, .ai-shimmer::before, .kai-fab::before { animation: none !important; }
+}
+
+/* View-as toggle (Admin/Member/Public) — community pages */
+.viewas {
+  display: inline-flex;
+  padding: 3px;
+  background: rgba(245,246,249,0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid #e1e1e1;
+  border-radius: 12px;
+  gap: 2px;
+}
+.viewas a {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 12px; font-weight: 700;
+  color: #707070;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.viewas a:hover { color: #19191b; }
+.viewas a.is-active { background: #19191b; color: white; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.viewas a.is-active svg { color: white; }
+.viewas .lock { font-size: 10px; opacity: 0.6; margin-left: 2px; }

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Recommendations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      .rec-card { background: white; border: 1px solid #e1e1e1; border-radius: 14px; padding: 16px; transition: box-shadow 0.2s ease, transform 0.15s ease, border-color 0.2s ease; }
+      .rec-card:hover { border-color: #1c39bb; box-shadow: 0 4px 18px rgba(0,0,0,0.06); transform: translateY(-1px); }
+      .match-ring { --p: 0; --size: 40px; width: var(--size); height: var(--size); border-radius: 999px; background: conic-gradient(#1c39bb calc(var(--p) * 1%), #f2f2f2 0); display: flex; align-items: center; justify-content: center; position: relative; }
+      .match-ring::after { content: ""; position: absolute; inset: 4px; border-radius: 999px; background: white; }
+      .match-ring span { position: relative; z-index: 1; font-size: 10px; font-weight: 800; color: #19191b; font-variant-numeric: tabular-nums; }
+      .signal-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #f5f6f9; border: 1px solid #e1e1e1; font-size: 12px; font-weight: 600; color: #404040; cursor: pointer; transition: all 0.15s ease; }
+      .signal-pill:hover { background: #eef0f3; }
+      .signal-pill.is-on { background: #e8ebf8; color: #142885; border-color: #b9c2ea; }
+      .signal-pill .x { color: #a3a3a3; font-weight: 400; }
+      .signal-pill.is-on .x { color: #142885; }
+      .feedback-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; color: #707070; transition: all 0.15s ease; }
+      .feedback-btn:hover { background: #f5f6f9; color: #19191b; }
+      .feedback-btn.up.active { background: #eaf6ed; color: #166c3b; }
+      .feedback-btn.down.active { background: #fff0ee; color: #de1135; }
+    </style>
+  </head>
+  <body data-page="recommendations">
+    <main id="page" class="px-6 py-6 max-w-[1080px] mx-auto w-full flex flex-col gap-6">
+
+      <header>
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 class="text-[28px] font-extrabold tracking-tight">Recommendations</h1>
+            <p class="text-[13px] text-[#707070] mt-1">Curated by Kai across jobs, people, events, library, and communities. <strong class="text-[#19191b]">26</strong> picks today · re-ranked every hour.</p>
+          </div>
+          <button id="explain-toggle" class="btn btn-ghost"><i data-lucide="info" class="w-4 h-4"></i>How Kai picks</button>
+        </div>
+      </header>
+
+      <section id="explain" class="hidden card p-6 fade-in">
+        <div class="flex items-start gap-3 mb-4">
+          <div class="kai-orb shrink-0" style="width:30px;height:30px"></div>
+          <div class="flex-1">
+            <p class="text-[14px] font-bold">Kai uses 4 signals to pick your recommendations.</p>
+            <p class="text-[12px] text-[#707070] mt-1 leading-[18px]">Toggle any signal off to see how recommendations change. Kai relearns immediately.</p>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-3 mb-4">
+          <div class="card-soft p-4"><p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">Your profile</p><p class="text-[13px] mt-1.5 leading-[18px]">Founder · Engineering · NestJS, Postgres, Kafka · Dubai</p></div>
+          <div class="card-soft p-4"><p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">Recent activity</p><p class="text-[13px] mt-1.5 leading-[18px]">3 Kai chats about AI infra · 7 saved opportunities · 12 reads in #ai-infra</p></div>
+          <div class="card-soft p-4"><p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">Network signals</p><p class="text-[13px] mt-1.5 leading-[18px]">Maya R. and Aarav K. are warm-intro nodes · 5 mutuals to most picks</p></div>
+          <div class="card-soft p-4"><p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold">Stated goals</p><p class="text-[13px] mt-1.5 leading-[18px]">"Find a senior backend role" + "Hire a founding engineer" · weighted equally</p></div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="signal-pill is-on">Profile · skills <span class="x">↓</span></button>
+          <button class="signal-pill is-on">Activity <span class="x">↓</span></button>
+          <button class="signal-pill is-on">Network <span class="x">↓</span></button>
+          <button class="signal-pill is-on">Goals <span class="x">↓</span></button>
+          <button class="signal-pill">Location preference <span class="x">+</span></button>
+          <button class="signal-pill">Salary range <span class="x">+</span></button>
+          <a href="profile.html" class="signal-pill ml-auto !bg-white"><i data-lucide="settings" class="w-3.5 h-3.5"></i>Tune in profile</a>
+        </div>
+      </section>
+
+      <div class="flex gap-1 flex-wrap border-b border-[#e1e1e1] pb-3" data-tabs="#recs">
+        <button data-tab="all"         class="tab active">All · 26</button>
+        <button data-tab="jobs"        class="tab">Jobs · 12</button>
+        <button data-tab="people"      class="tab">People · 5</button>
+        <button data-tab="events"      class="tab">Events · 4</button>
+        <button data-tab="library"     class="tab">Library · 3</button>
+        <button data-tab="communities" class="tab">Communities · 2</button>
+      </div>
+
+      <div id="recs">
+        <div data-panel="all"         id="panel-all"         class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div data-panel="jobs"        id="panel-jobs"        class="hidden grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div data-panel="people"      id="panel-people"      class="hidden grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div data-panel="events"      id="panel-events"      class="hidden grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div data-panel="library"     id="panel-library"     class="hidden grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div data-panel="communities" id="panel-communities" class="hidden grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <section class="card p-6 fade-in">
+        <div class="flex items-start gap-3 mb-4">
+          <div class="kai-orb shrink-0"></div>
+          <div class="flex-1">
+            <p class="text-[16px] font-extrabold tracking-tight">Tune what Kai recommends.</p>
+            <p class="text-[12px] text-[#707070] mt-1 leading-[18px]">Edit your signals here and Kai re-ranks within 60 seconds. Changes are private to you.</p>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-5">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-2">Skills you want roles for</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="signal-pill is-on">NestJS <span class="x">×</span></span>
+              <span class="signal-pill is-on">Postgres <span class="x">×</span></span>
+              <span class="signal-pill is-on">AI infra <span class="x">×</span></span>
+              <span class="signal-pill is-on">Kafka <span class="x">×</span></span>
+              <span class="signal-pill">+ Add</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-2">Interests for content & communities</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="signal-pill is-on">AI agents <span class="x">×</span></span>
+              <span class="signal-pill is-on">Founder ops <span class="x">×</span></span>
+              <span class="signal-pill is-on">Vector search <span class="x">×</span></span>
+              <span class="signal-pill">+ Add</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-2">Location</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="signal-pill is-on">Dubai <span class="x">×</span></span>
+              <span class="signal-pill is-on">Remote-OK <span class="x">×</span></span>
+              <span class="signal-pill">London</span>
+              <span class="signal-pill">EU only</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-2">Stage / size preference</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="signal-pill is-on">Pre-seed <span class="x">×</span></span>
+              <span class="signal-pill is-on">Seed <span class="x">×</span></span>
+              <span class="signal-pill is-on">Series A <span class="x">×</span></span>
+              <span class="signal-pill">Series B+</span>
+              <span class="signal-pill">Public</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-between items-center mt-5 pt-4 border-t border-[#f2f2f2]">
+          <p class="text-[12px] text-[#707070] flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#06c167]"></i>Auto-saved · Kai will re-rank in 60 seconds</p>
+          <a href="kai-chat.html?q=Re-rank+my+recommendations+based+on+my+latest+goals" class="btn btn-primary"><i data-lucide="sparkles" class="w-4 h-4"></i>Re-rank now</a>
+        </div>
+      </section>
+
+      <footer class="text-center text-[11px] text-[#a3a3a3] py-4">
+        Last re-ranked 12 minutes ago · powered by Kai
+      </footer>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const recs = KEY.recsByCategory;
+      const kindIcon = { jobs: "briefcase", people: "user", events: "calendar", library: "book-open", communities: "users" };
+      const kindHref = { jobs: "opportunity-detail.html", people: "profile-public.html", events: "events.html", library: "library.html", communities: "community-detail.html" };
+
+      function recCard(r, kind) {
+        return `
+          <article class="rec-card flex flex-col gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-[10px] bg-[#f5f6f9] text-[#404040] flex items-center justify-center shrink-0"><i data-lucide="${kindIcon[kind]}" class="w-5 h-5"></i></div>
+              <div class="flex-1 min-w-0">
+                <p class="text-[14px] font-extrabold leading-tight">${r.title}</p>
+                <p class="text-[12px] text-[#707070] mt-0.5">${r.sub}</p>
+              </div>
+              <div class="match-ring shrink-0" style="--p:${r.match}"><span>${r.match}</span></div>
+            </div>
+            <p class="text-[12px] text-[#404040] flex items-start gap-1.5 leading-[16px]">
+              <i data-lucide="sparkles" class="w-3 h-3 text-[#1c39bb] mt-0.5 shrink-0"></i>${r.why}
+            </p>
+            <div class="flex items-center justify-between pt-2 border-t border-[#f2f2f2]">
+              <span class="chip !text-[11px]"><i data-lucide="hash" class="w-3 h-3"></i>${r.source}</span>
+              <div class="flex items-center gap-1">
+                <button class="feedback-btn up"   title="More like this"><i data-lucide="thumbs-up"   class="w-3.5 h-3.5"></i></button>
+                <button class="feedback-btn down" title="Less like this"><i data-lucide="thumbs-down" class="w-3.5 h-3.5"></i></button>
+                <button class="feedback-btn"      title="Save" data-save><i data-lucide="bookmark" class="w-3.5 h-3.5"></i></button>
+                <a class="btn btn-primary !py-1.5 !px-2.5 !text-[11px] ml-1" href="${kindHref[kind]}">Open <i data-lucide="arrow-right" class="w-3 h-3"></i></a>
+              </div>
+            </div>
+          </article>`;
+      }
+
+      const cats = ["jobs","people","events","library","communities"];
+      cats.forEach(c => { document.getElementById("panel-"+c).innerHTML = recs[c].map(r => recCard(r, c)).join(""); });
+
+      const allMix = [];
+      cats.forEach(c => recs[c].slice(0,2).forEach(r => allMix.push({ r, c })));
+      allMix.sort((a,b) => b.r.match - a.r.match);
+      document.getElementById("panel-all").innerHTML = allMix.map(x => recCard(x.r, x.c)).join("");
+
+      document.getElementById("explain-toggle").addEventListener("click", () => {
+        document.getElementById("explain").classList.toggle("hidden");
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.querySelectorAll(".feedback-btn.up, .feedback-btn.down").forEach(b => {
+        b.addEventListener("click", (e) => {
+          e.preventDefault();
+          const card = b.closest(".rec-card");
+          card.querySelectorAll(".feedback-btn.up, .feedback-btn.down").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+        });
+      });
+
+      Layout.mount({ active: "recommendations", right: true });
+      App.init();
+    </script>
+  </body>
+</html>

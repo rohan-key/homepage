@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Senior Backend Engineer · Acme AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      .opp-hero { position: relative; background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%); border: 1px solid #e1e1e1; border-radius: 18px; padding: 28px; }
+      .step {
+        display: flex; align-items: center; gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: #f5f6f9; color: #707070;
+        font-size: 12px; font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+      }
+      .step.is-active { background: #19191b; color: white; }
+      .step.is-done { background: #eaf6ed; color: #166c3b; }
+      .step .num { width: 18px; height: 18px; border-radius: 999px; background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-variant-numeric: tabular-nums; }
+      .step.is-done .num { background: #06c167; color: white; }
+      .step:not(.is-active):not(.is-done) .num { background: #e1e1e1; color: #707070; }
+      .step-line { height: 1px; background: #e1e1e1; flex: 1; min-width: 12px; }
+
+      .contact-card {
+        background: white; border: 1.5px solid #e1e1e1; border-radius: 12px;
+        padding: 14px; cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .contact-card:hover { border-color: #1c39bb; box-shadow: 0 0 0 4px rgba(28,57,187,0.06); }
+      .contact-card.is-selected {
+        border-color: #1c39bb;
+        background: linear-gradient(135deg, #ffffff 0%, #f0f2ff 100%);
+        box-shadow: 0 0 0 4px rgba(28,57,187,0.10);
+      }
+
+      .strength-bar { height: 4px; background: #f2f2f2; border-radius: 999px; overflow: hidden; }
+      .strength-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #1c39bb, #06c167); }
+
+      .tone-pill, .angle-pill {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: white;
+        border: 1.5px solid #e1e1e1;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: left;
+      }
+      .tone-pill:hover, .angle-pill:hover { border-color: #1c39bb; }
+      .tone-pill.is-selected, .angle-pill.is-selected { border-color: #1c39bb; background: linear-gradient(135deg, #ffffff 0%, #f0f2ff 100%); box-shadow: 0 0 0 4px rgba(28,57,187,0.06); }
+
+      .draft-frame {
+        position: relative;
+        background: #fafbff;
+        border: 1.5px solid #e1e1e1;
+        border-radius: 12px;
+        padding: 18px;
+      }
+      .draft-frame.is-generating {
+        background:
+          linear-gradient(110deg, #fafbff 30%, #e8ebf8 50%, #fafbff 70%);
+        background-size: 200% 100%;
+        animation: shimmer 2s linear infinite;
+      }
+      @keyframes shimmer { from { background-position: 200% 0%; } to { background-position: -200% 0%; } }
+
+      .draft-textarea {
+        width: 100%; min-height: 180px;
+        background: transparent; border: none; outline: none;
+        font: 14px / 22px "DM Sans", sans-serif;
+        color: #19191b;
+        resize: vertical;
+      }
+
+      .check-row {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: white;
+        border: 1px solid #e1e1e1;
+      }
+      .check-row.is-done { background: #fafbff; }
+      .check-pip {
+        width: 20px; height: 20px; border-radius: 999px;
+        border: 1.5px solid #e1e1e1;
+        display: inline-flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+      }
+      .check-row.is-done .check-pip {
+        background: #06c167; border-color: #06c167; color: white;
+      }
+      .check-row.is-done .check-label { text-decoration: line-through; color: #707070; }
+
+      .news-row { padding: 10px 0; }
+      .news-row + .news-row { border-top: 1px solid #f2f2f2; }
+
+      .stack-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: #f5f6f9; font-size: 11px; font-weight: 600; color: #404040; }
+    </style>
+  </head>
+  <body data-page="opportunities">
+    <main id="page" class="px-6 py-6 max-w-[1180px] mx-auto w-full flex flex-col gap-5">
+
+      <a href="opportunities.html" class="text-[13px] text-[#707070] hover:text-[#19191b] flex items-center gap-1.5 w-fit"><i data-lucide="arrow-left" class="w-4 h-4"></i>Back to opportunities</a>
+
+      <!-- HERO -->
+      <section class="opp-hero fade-in">
+        <div class="flex flex-wrap gap-5 items-start">
+          <div class="w-[64px] h-[64px] rounded-2xl bg-gradient-to-br from-[#1c39bb] to-[#0c184f] text-white flex items-center justify-center text-[28px] font-extrabold shrink-0">A</div>
+          <div class="flex-1 min-w-[280px]">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-[26px] font-extrabold tracking-tight leading-none">Senior Backend Engineer</h1>
+              <span class="chip chip-brand">96% match</span>
+              <span class="chip chip-green">Hiring · open</span>
+            </div>
+            <p class="text-[14px] text-[#404040] mt-2"><strong>Acme AI</strong> · Dubai · Remote-OK · Posted 2h ago in <a href="community-channels.html" class="text-[#1c39bb] hover:underline">#jobs</a></p>
+            <div class="flex flex-wrap gap-1.5 mt-3">
+              <span class="chip">NestJS</span><span class="chip">Postgres</span><span class="chip">Kafka</span><span class="chip">AI infra</span><span class="chip">TypeScript</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 items-end">
+            <div class="flex gap-2">
+              <button data-save class="btn btn-ghost"><i data-lucide="bookmark" class="w-4 h-4"></i>Save</button>
+              <button class="btn btn-ghost"><i data-lucide="share-2" class="w-4 h-4"></i>Share</button>
+            </div>
+            <a href="#intro-flow" class="btn btn-primary !py-2.5 !px-5"><i data-lucide="sparkles" class="w-4 h-4"></i>Draft warm intro with Kai</a>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-5 mt-6 pt-5 border-t border-[#f2f2f2]">
+          <div><p class="text-[11px] uppercase tracking-wide text-[#707070] font-bold">Salary</p><p class="text-[16px] font-extrabold tracking-tight mt-1">$140K–$180K</p></div>
+          <div><p class="text-[11px] uppercase tracking-wide text-[#707070] font-bold">Equity</p><p class="text-[16px] font-extrabold tracking-tight mt-1">0.10%–0.25%</p></div>
+          <div><p class="text-[11px] uppercase tracking-wide text-[#707070] font-bold">Type</p><p class="text-[16px] font-extrabold tracking-tight mt-1">Full-time</p></div>
+          <div><p class="text-[11px] uppercase tracking-wide text-[#707070] font-bold">Stage</p><p class="text-[16px] font-extrabold tracking-tight mt-1">Series A · 32 ppl</p></div>
+        </div>
+      </section>
+
+      <!-- TWO-COL: left = role + intro flow + checklist, right = why kai picked + network + company -->
+      <section class="grid md:grid-cols-[1.6fr_1fr] gap-5 fade-in">
+        <div class="flex flex-col gap-5">
+
+          <!-- About role -->
+          <article class="card p-6">
+            <h2 class="text-[18px] font-bold tracking-tight mb-3">About the role</h2>
+            <p class="text-[14px] text-[#404040] leading-[22px] mb-4">Acme AI is building agentic infrastructure for enterprise teams. We're hiring a senior backend engineer to lead our agent orchestration platform — Node.js, NestJS, Postgres, Kafka, and a sprinkle of LLM glue.</p>
+            <h3 class="font-bold text-[14px] mb-2">What you'll do</h3>
+            <ul class="list-disc pl-5 text-[14px] text-[#404040] space-y-1.5 mb-4 leading-[20px]">
+              <li>Design the agent execution runtime (idempotent, multi-tenant)</li>
+              <li>Own the streaming pipeline that feeds Kai-style assistants</li>
+              <li>Partner with product on roadmap and prioritization</li>
+            </ul>
+            <h3 class="font-bold text-[14px] mb-2">You probably have</h3>
+            <ul class="list-disc pl-5 text-[14px] text-[#404040] space-y-1.5 leading-[20px]">
+              <li>6+ years backend, including 2+ leading a team or system</li>
+              <li>Deep TypeScript / Node.js experience</li>
+              <li>Comfort with event-driven systems (Kafka, Pub/Sub)</li>
+            </ul>
+          </article>
+
+          <!-- ───────────── INTRO DRAFTING FLOW ───────────── -->
+          <article id="intro-flow" class="card p-6">
+            <div class="flex items-start gap-3 mb-5">
+              <div class="kai-orb shrink-0" style="width:32px;height:32px"></div>
+              <div class="flex-1">
+                <h2 class="text-[18px] font-extrabold tracking-tight">Draft a warm intro with Kai</h2>
+                <p class="text-[12px] text-[#707070] mt-1 leading-[18px]">Pick a contact, choose tone + angle, and Kai will draft the message. You can edit before sending.</p>
+              </div>
+            </div>
+
+            <!-- Stepper -->
+            <div class="flex items-center gap-2 mb-6 overflow-x-auto pb-1">
+              <span class="step is-active" data-step-num="1"><span class="num">1</span>Pick contact</span>
+              <span class="step-line"></span>
+              <span class="step" data-step-num="2"><span class="num">2</span>Tone</span>
+              <span class="step-line"></span>
+              <span class="step" data-step-num="3"><span class="num">3</span>Angle</span>
+              <span class="step-line"></span>
+              <span class="step" data-step-num="4"><span class="num">4</span>Edit & send</span>
+            </div>
+
+            <!-- STEP 1 -->
+            <div data-step="1" class="step-pane">
+              <p class="text-[12px] text-[#707070] mb-3">3 people in your network can intro you. Pick the strongest one.</p>
+              <div id="contact-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+              <div class="flex justify-end mt-5">
+                <button data-next-step="2" class="btn btn-primary" disabled>Next: choose tone <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div data-step="2" class="step-pane hidden">
+              <p class="text-[12px] text-[#707070] mb-3">How do you want it to sound?</p>
+              <div id="tone-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+              <div class="flex justify-between mt-5">
+                <button data-prev-step="1" class="btn btn-ghost"><i data-lucide="arrow-left" class="w-4 h-4"></i>Back</button>
+                <button data-next-step="3" class="btn btn-primary" disabled>Next: pick angle <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div data-step="3" class="step-pane hidden">
+              <p class="text-[12px] text-[#707070] mb-3">What should Kai lead with?</p>
+              <div id="angle-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+              <div class="flex justify-between mt-5">
+                <button data-prev-step="2" class="btn btn-ghost"><i data-lucide="arrow-left" class="w-4 h-4"></i>Back</button>
+                <button data-next-step="4" id="generate-btn" class="btn btn-primary" disabled><i data-lucide="sparkles" class="w-4 h-4"></i>Generate draft</button>
+              </div>
+            </div>
+
+            <!-- STEP 4 -->
+            <div data-step="4" class="step-pane hidden">
+              <p class="text-[12px] text-[#707070] mb-3 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1c39bb]"></i>Drafted by Kai · edit anything below</p>
+              <div id="draft-frame" class="draft-frame">
+                <div class="flex items-center gap-2 mb-2 pb-2 border-b border-[#e1e1e1]">
+                  <p class="text-[11px] uppercase tracking-wide text-[#707070] font-bold">To</p>
+                  <p id="draft-to" class="text-[12px] font-bold">Maya Reddy</p>
+                </div>
+                <div class="flex items-center gap-2 mb-3">
+                  <p class="text-[11px] uppercase tracking-wide text-[#707070] font-bold">Subject</p>
+                  <input id="draft-subject" type="text" class="text-[13px] font-bold bg-transparent outline-none flex-1"/>
+                </div>
+                <textarea id="draft-body" class="draft-textarea"></textarea>
+                <div class="flex items-center justify-between mt-3 pt-3 border-t border-[#e1e1e1]">
+                  <div class="flex items-center gap-3 text-[11px] text-[#707070]">
+                    <span class="flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3 text-[#06c167]"></i>Auto-saved</span>
+                    <span><strong id="word-count">0</strong> words</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button id="regen-btn" class="btn btn-ghost !py-1.5 !text-[11px]"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>Regenerate</button>
+                    <button class="btn btn-ghost !py-1.5 !text-[11px]"><i data-lucide="wand-2" class="w-3.5 h-3.5"></i>Polish</button>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2 mt-5">
+                <button data-prev-step="3" class="btn btn-ghost"><i data-lucide="arrow-left" class="w-4 h-4"></i>Back</button>
+                <div class="flex flex-wrap gap-2">
+                  <button class="btn btn-ghost"><i data-lucide="copy" class="w-4 h-4"></i>Copy</button>
+                  <button class="btn btn-ghost"><i data-lucide="linkedin" class="w-4 h-4"></i>Send via LinkedIn</button>
+                  <button class="btn btn-primary"><i data-lucide="send" class="w-4 h-4"></i>Send via Key DM</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- APPLICATION CHECKLIST -->
+          <article class="card p-6">
+            <div class="flex items-end justify-between mb-3">
+              <div>
+                <h2 class="text-[18px] font-extrabold tracking-tight">Your application checklist</h2>
+                <p class="text-[12px] text-[#707070] mt-1">Kai tracks each step. Optional steps are gray.</p>
+              </div>
+              <span id="check-pct" class="chip chip-brand !text-[12px] tabular-nums">25% done</span>
+            </div>
+            <div id="checklist" class="flex flex-col gap-2"></div>
+          </article>
+        </div>
+
+        <!-- RIGHT COL -->
+        <aside class="flex flex-col gap-5">
+
+          <!-- Why Kai picked this -->
+          <div class="card p-5">
+            <h3 class="text-[12px] uppercase tracking-wider text-[#707070] font-bold mb-3 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1c39bb]"></i>Why Kai surfaced this</h3>
+            <ul class="text-[13px] text-[#404040] space-y-2 leading-[18px]">
+              <li class="flex items-start gap-2"><span class="text-[#06c167] font-bold mt-0.5">●</span>9/10 listed skills match your profile</li>
+              <li class="flex items-start gap-2"><span class="text-[#06c167] font-bold mt-0.5">●</span>Posted by Maya R. in <a href="community-detail.html" class="text-[#1c39bb] underline">AI Builders</a></li>
+              <li class="flex items-start gap-2"><span class="text-[#06c167] font-bold mt-0.5">●</span>Salary $140K–$180K aligns with your filter</li>
+              <li class="flex items-start gap-2"><span class="text-[#06c167] font-bold mt-0.5">●</span>5 mutual intros to their CTO Emma</li>
+            </ul>
+          </div>
+
+          <!-- In your network -->
+          <div class="card p-5">
+            <h3 class="text-[12px] uppercase tracking-wider text-[#707070] font-bold mb-3">In your network</h3>
+            <div id="network-list" class="flex flex-col gap-2.5"></div>
+          </div>
+
+          <!-- Compensation vs market -->
+          <div class="card p-5">
+            <h3 class="text-[12px] uppercase tracking-wider text-[#707070] font-bold mb-3">Compensation vs market</h3>
+            <div class="flex items-baseline gap-2">
+              <p class="text-[20px] font-extrabold tracking-tight tabular-nums">$140K–$180K</p>
+              <span class="chip chip-green !text-[11px]">+3% vs market</span>
+            </div>
+            <p class="text-[12px] text-[#707070] mt-1">Market for similar Senior Backend roles in Dubai/Remote: $135K–$175K (sample n=42)</p>
+            <p class="text-[12px] text-[#707070] mt-3 font-bold uppercase tracking-wider">Benefits</p>
+            <ul class="text-[12px] text-[#404040] mt-1.5 space-y-1">
+              <li>· Health · 100% covered</li>
+              <li>· Visa sponsorship</li>
+              <li>· $3K/yr learning</li>
+              <li>· Remote-flex</li>
+            </ul>
+          </div>
+
+          <!-- Company snapshot -->
+          <div class="card p-5">
+            <h3 class="text-[12px] uppercase tracking-wider text-[#707070] font-bold mb-3">Acme AI · snapshot</h3>
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1c39bb] to-[#0c184f] text-white text-[16px] font-extrabold flex items-center justify-center">A</div>
+              <div>
+                <p class="text-[13px] font-bold">Acme AI</p>
+                <p class="text-[11px] text-[#707070]">Dubai · 32 people · Series A</p>
+              </div>
+            </div>
+            <p class="text-[12px] text-[#404040] leading-[18px] mb-3">$14M Series A · led by Index Ventures, Sequoia + 2 angels participating.</p>
+            <div class="flex flex-wrap gap-1 mb-3">
+              <span class="stack-chip">TypeScript</span><span class="stack-chip">NestJS</span><span class="stack-chip">Postgres</span><span class="stack-chip">Kafka</span><span class="stack-chip">Vertex AI</span><span class="stack-chip">k8s</span>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-1">Recent news</p>
+              <div id="news-list"></div>
+            </div>
+          </div>
+
+          <!-- Similar roles -->
+          <div class="card p-5">
+            <h3 class="text-[12px] uppercase tracking-wider text-[#707070] font-bold mb-3">Similar roles</h3>
+            <div class="space-y-2">
+              <a href="opportunity-detail.html" class="block p-3 rounded-[10px] border border-[#e1e1e1] hover:border-[#1c39bb] transition">
+                <div class="flex items-center justify-between">
+                  <p class="text-[13px] font-bold">Staff Platform Engineer</p>
+                  <span class="chip chip-brand !text-[11px] tabular-nums">91%</span>
+                </div>
+                <p class="text-[11px] text-[#707070]">Stripe · Remote · $200K–$260K</p>
+              </a>
+              <a href="opportunity-detail.html" class="block p-3 rounded-[10px] border border-[#e1e1e1] hover:border-[#1c39bb] transition">
+                <div class="flex items-center justify-between">
+                  <p class="text-[13px] font-bold">AI Product Engineer</p>
+                  <span class="chip chip-brand !text-[11px] tabular-nums">88%</span>
+                </div>
+                <p class="text-[11px] text-[#707070]">Anthropic · London · £120K–£160K</p>
+              </a>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="text-center text-[11px] text-[#a3a3a3] py-4">
+        Surfaced by Kai · Acme AI · Senior Backend Engineer · 96% match
+      </footer>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const flow = KEY.introFlow;
+      const state = { contact: null, tone: null, angle: null, step: 1 };
+
+      // STEP 1 — contacts
+      document.getElementById("contact-list").innerHTML = flow.contacts.map(c => `
+        <button data-contact="${c.id}" class="contact-card flex flex-col gap-2 text-left">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br ${c.color} text-white text-[12px] font-bold flex items-center justify-center">${c.initials}</div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[13px] font-extrabold leading-tight">${c.name}</p>
+              <p class="text-[11px] text-[#707070]">Strength · ${c.strength}%</p>
+            </div>
+          </div>
+          <div class="strength-bar"><span style="width:${c.strength}%"></span></div>
+          <p class="text-[12px] text-[#404040] leading-[16px]">${c.relation}</p>
+          <p class="text-[11px] text-[#707070] italic">${c.notes}</p>
+        </button>`).join("");
+
+      // STEP 2 — tones
+      document.getElementById("tone-list").innerHTML = flow.tones.map(t => `
+        <button data-tone="${t.id}" class="tone-pill flex flex-col gap-1">
+          <p class="text-[14px] font-extrabold">${t.label}</p>
+          <p class="text-[12px] text-[#707070] leading-[16px]">${t.desc}</p>
+        </button>`).join("");
+
+      // STEP 3 — angles
+      document.getElementById("angle-list").innerHTML = flow.angles.map(a => `
+        <button data-angle="${a.id}" class="angle-pill flex flex-col gap-1">
+          <p class="text-[14px] font-extrabold">${a.label}</p>
+          <p class="text-[12px] text-[#707070] leading-[16px]">${a.desc}</p>
+        </button>`).join("");
+
+      // Selection handlers
+      function bindCardClicks(selector, attr, key, nextBtnSel) {
+        document.querySelectorAll(selector).forEach(el => {
+          el.addEventListener("click", () => {
+            document.querySelectorAll(selector).forEach(x => x.classList.remove("is-selected"));
+            el.classList.add("is-selected");
+            state[key] = el.dataset[attr];
+            const nb = document.querySelector(nextBtnSel);
+            if (nb) nb.removeAttribute("disabled");
+          });
+        });
+      }
+      bindCardClicks("[data-contact]", "contact", "contact", '[data-next-step="2"]');
+      bindCardClicks("[data-tone]",    "tone",    "tone",    '[data-next-step="3"]');
+      bindCardClicks("[data-angle]",   "angle",   "angle",   '[data-next-step="4"]');
+
+      // Step navigation
+      function goToStep(n) {
+        document.querySelectorAll("[data-step]").forEach(p => p.classList.add("hidden"));
+        document.querySelector(`[data-step="${n}"]`).classList.remove("hidden");
+        document.querySelectorAll(".step").forEach(s => {
+          const num = parseInt(s.dataset.stepNum, 10);
+          s.classList.toggle("is-active", num === n);
+          s.classList.toggle("is-done",   num <  n);
+        });
+        state.step = n;
+        if (n === 4) renderDraft();
+        if (window.lucide) lucide.createIcons();
+      }
+      document.querySelectorAll("[data-next-step]").forEach(b => b.addEventListener("click", () => goToStep(parseInt(b.dataset.nextStep, 10))));
+      document.querySelectorAll("[data-prev-step]").forEach(b => b.addEventListener("click", () => goToStep(parseInt(b.dataset.prevStep, 10))));
+
+      // Draft generation
+      function renderDraft() {
+        const contact = flow.contacts.find(c => c.id === state.contact) || flow.contacts[0];
+        document.getElementById("draft-to").textContent = contact.name;
+        const subject = `Quick intro: Rohan Jain → Emma (Acme AI)`;
+        document.getElementById("draft-subject").value = subject;
+
+        // Simulate generation: clear, then "type" the body in
+        const frame = document.getElementById("draft-frame");
+        const body = document.getElementById("draft-body");
+        frame.classList.add("is-generating");
+        body.value = "";
+        const target = flow.draft.body.replace(/Maya/g, contact.name.split(" ")[0]);
+        let i = 0;
+        const interval = setInterval(() => {
+          i += Math.max(1, Math.round(target.length / 100));
+          body.value = target.slice(0, i);
+          updateWordCount();
+          if (i >= target.length) {
+            clearInterval(interval);
+            frame.classList.remove("is-generating");
+          }
+        }, 18);
+      }
+      function updateWordCount() {
+        const w = (document.getElementById("draft-body").value.trim().match(/\S+/g) || []).length;
+        document.getElementById("word-count").textContent = w;
+      }
+      document.getElementById("draft-body").addEventListener("input", updateWordCount);
+      document.getElementById("regen-btn").addEventListener("click", renderDraft);
+
+      // Checklist
+      function renderChecklist() {
+        const list = document.getElementById("checklist");
+        list.innerHTML = flow.checklist.map(c => `
+          <div class="check-row ${c.done?'is-done':''}">
+            <span class="check-pip">${c.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}</span>
+            <p class="check-label flex-1 text-[13px] font-semibold">${c.label}${c.optional ? ' <span class="text-[10px] text-[#a3a3a3] font-normal uppercase tracking-wider ml-1">optional</span>' : ''}</p>
+            ${c.by ? `<span class="text-[11px] text-[#707070]">${c.by}</span>` : ''}
+          </div>`).join("");
+        const done = flow.checklist.filter(c => c.done).length;
+        document.getElementById("check-pct").textContent = Math.round(done/flow.checklist.length*100) + "% done";
+      }
+      renderChecklist();
+
+      // Network list
+      document.getElementById("network-list").innerHTML = flow.network.map(n => `
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br ${n.color} text-white text-[11px] font-bold flex items-center justify-center shrink-0">${n.initials}</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[13px] font-bold leading-tight truncate">${n.name}</p>
+            <p class="text-[11px] text-[#707070] truncate">${n.role}</p>
+          </div>
+        </div>`).join("");
+
+      // Company news
+      document.getElementById("news-list").innerHTML = flow.company.news.map(n => `
+        <div class="news-row">
+          <p class="text-[10px] uppercase tracking-wider text-[#a3a3a3] font-bold">${n.date}</p>
+          <p class="text-[12px] text-[#404040] mt-0.5 leading-[16px]">${n.text}</p>
+        </div>`).join("");
+
+      Layout.mount({ active: "opportunities", right: false });
+      App.init();
+    </script>
+  </body>
+</html>

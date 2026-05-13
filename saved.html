@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Saved</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body data-page="saved">
+    <main id="page" class="px-6 py-6 max-w-[1000px] mx-auto w-full flex flex-col gap-5">
+      <header>
+        <h1 class="text-[24px] font-extrabold tracking-tight leading-[40px]">Saved</h1>
+        <p class="text-[14px] text-[#707070] mt-1">Everything you've bookmarked across Key.</p>
+      </header>
+
+      <div class="flex gap-1 border-b border-[#e1e1e1] pb-3" data-tabs="#tabs">
+        <button data-tab="all" class="tab active">All · 3</button>
+        <button data-tab="job" class="tab">Jobs</button>
+        <button data-tab="community" class="tab">Communities</button>
+        <button data-tab="event" class="tab">Events</button>
+      </div>
+
+      <div id="tabs">
+        <div data-panel="all" id="saved-all" class="flex flex-col gap-3"></div>
+        <div data-panel="job" class="hidden" id="saved-job"></div>
+        <div data-panel="community" class="hidden" id="saved-community"></div>
+        <div data-panel="event" class="hidden" id="saved-event"></div>
+      </div>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const icons = { job: "briefcase", community: "users", event: "calendar" };
+      const hrefs = { job: "opportunity-detail.html", community: "community-detail.html", event: "events.html" };
+      function row(s) {
+        return `
+          <a href="${hrefs[s.kind]}" class="card p-4 flex gap-4 items-center hover:shadow-md transition">
+            <div class="w-10 h-10 rounded-lg bg-[#eef0f3] flex items-center justify-center"><i data-lucide="${icons[s.kind]}" class="w-5 h-5"></i></div>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-[15px]">${s.title}</p>
+              <p class="text-[12px] text-[#707070]">${s.meta} · saved ${s.savedAt}</p>
+            </div>
+            <button class="text-[#707070] hover:text-[#1a1a1a]"><i data-lucide="bookmark-check" class="w-5 h-5"></i></button>
+          </a>`;
+      }
+      document.getElementById("saved-all").innerHTML = KEY.saved.map(row).join("");
+      ["job","community","event"].forEach(k => {
+        const arr = KEY.saved.filter(s => s.kind === k);
+        document.getElementById("saved-"+k).innerHTML = arr.length ? arr.map(row).join("") : `<div class="card p-6 text-center text-[14px] text-[#707070]">Nothing saved yet.</div>`;
+      });
+      Layout.mount({ active: "saved", right: true });
+      App.init();
+    </script>
+  </body>
+</html>

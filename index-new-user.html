@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Welcome to Key</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      /* New-user — softer, calmer ambient. No streaks, no creator earnings. */
+      .nu-hero {
+        position: relative;
+        background:
+          radial-gradient(60% 80% at 80% 0%, rgba(28,57,187,0.10) 0%, transparent 60%),
+          radial-gradient(50% 70% at 0% 100%, rgba(168,139,250,0.08) 0%, transparent 60%),
+          linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+        border: 1px solid #e1e1e1;
+        border-radius: 22px;
+        overflow: hidden;
+      }
+      .nu-orb {
+        width: 56px; height: 56px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 30%, #a78bfa, #6366f1 50%, #1c39bb);
+        box-shadow: 0 0 24px rgba(28,57,187,0.45), 0 0 60px rgba(167,139,250,0.25);
+        animation: orbBreathe 4s ease-in-out infinite;
+      }
+      @keyframes orbBreathe {
+        0%, 100% { box-shadow: 0 0 24px rgba(28,57,187,0.45), 0 0 60px rgba(167,139,250,0.25); }
+        50%      { box-shadow: 0 0 32px rgba(28,57,187,0.6),  0 0 90px rgba(167,139,250,0.4); }
+      }
+      .intent-tile {
+        background: white;
+        border: 1.5px solid #e1e1e1;
+        border-radius: 14px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: left;
+      }
+      .intent-tile:hover {
+        border-color: #1c39bb;
+        box-shadow: 0 0 0 4px rgba(28,57,187,0.08);
+        transform: translateY(-1px);
+      }
+      .intent-tile.is-selected {
+        border-color: #1c39bb;
+        background: linear-gradient(135deg, #ffffff 0%, #f0f2ff 100%);
+        box-shadow: 0 0 0 4px rgba(28,57,187,0.12);
+      }
+      .intent-tile.is-selected .intent-icon {
+        background: #1c39bb;
+        color: white;
+      }
+      .intent-icon {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        background: #f5f6f9;
+        color: #404040;
+        display: flex; align-items: center; justify-content: center;
+        transition: all 0.2s ease;
+      }
+
+      .setup-row {
+        display: flex; align-items: center; gap: 14px;
+        padding: 14px;
+        border-radius: 12px;
+        background: white;
+        border: 1px solid #e1e1e1;
+        transition: all 0.2s ease;
+      }
+      .setup-row:hover { border-color: #1c39bb; box-shadow: 0 0 0 4px rgba(28,57,187,0.06); }
+      .setup-row.done { opacity: 0.6; }
+      .setup-row.done .setup-cta { display: none; }
+      .setup-num {
+        width: 28px; height: 28px;
+        border-radius: 999px;
+        background: #f5f6f9;
+        color: #707070;
+        font-weight: 800;
+        font-size: 12px;
+        display: flex; align-items: center; justify-content: center;
+        border: 1.5px solid #e1e1e1;
+        flex-shrink: 0;
+      }
+      .setup-row.in-progress .setup-num {
+        background: #1c39bb;
+        color: white;
+        border-color: #1c39bb;
+      }
+      .setup-row.done .setup-num {
+        background: #06c167;
+        color: white;
+        border-color: #06c167;
+      }
+
+      .pblob {
+        font-size: 11px;
+        font-weight: 700;
+        color: #707070;
+        background: #f5f6f9;
+        border: 1px solid #e1e1e1;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-variant-numeric: tabular-nums;
+      }
+      .pblob.brand { background: #e8ebf8; color: #142885; border-color: #b9c2ea; }
+
+      .progress-ring { transform: rotate(-90deg); }
+    </style>
+  </head>
+  <body data-page="home">
+    <main id="page" class="px-6 py-6 max-w-[1080px] mx-auto w-full flex flex-col gap-8">
+
+      <!-- 1. Welcome hero — calm, focused, NO streaks/earnings/spotlight -->
+      <section class="fade-in nu-hero p-10">
+        <div class="flex flex-wrap items-start gap-6">
+          <div class="nu-orb shrink-0"></div>
+          <div class="flex-1 min-w-[280px]">
+            <p class="section-eyebrow">Welcome to Key</p>
+            <h1 class="text-[40px] leading-[44px] font-extrabold tracking-tight mt-1">Hey <span class="bg-gradient-to-br from-[#1c39bb] to-[#0c184f] bg-clip-text text-transparent">Rohan</span> — let's set you up.</h1>
+            <p class="text-[15px] text-[#404040] mt-3 max-w-[600px] leading-[22px]">I'm Kai. I get sharper as I learn what you're after. Tell me your goal once and I'll surface jobs, communities, mentors, and intros that fit — not a generic feed.</p>
+          </div>
+          <div class="flex flex-col items-end gap-1.5">
+            <span class="chip chip-brand">Step 1 of 5</span>
+            <span class="text-[11px] text-[#707070]">~3 min to set up · skip anytime</span>
+          </div>
+        </div>
+
+        <!-- 2. Intent picker — Kai's first question -->
+        <div class="mt-8">
+          <p class="text-[13px] text-[#404040] font-semibold mb-3">First, what brings you to Key?</p>
+          <div id="intents" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Continue: when an intent is picked, show the prompt and Kai composer -->
+        <div id="intent-followup" class="hidden mt-6 p-5 bg-white rounded-[14px] border border-[#1c39bb] shadow-[0_0_0_4px_rgba(28,57,187,0.08)]">
+          <div class="flex items-start gap-3">
+            <div class="kai-orb shrink-0" style="width:30px;height:30px"></div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[12px] text-[#1c39bb] font-bold uppercase tracking-wider">Kai · suggested prompt</p>
+              <p id="intent-example" class="text-[16px] font-semibold leading-[22px] mt-1 text-[#19191b]">—</p>
+              <div class="flex gap-2 mt-3">
+                <a id="intent-go" href="kai-chat.html" class="btn btn-primary"><i data-lucide="arrow-up-right" class="w-4 h-4"></i>Ask Kai now</a>
+                <button id="intent-edit" type="button" class="btn btn-ghost">Edit prompt</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Setup checklist — clear progress, gamified-but-not-cheesy -->
+      <section class="fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <div>
+            <p class="section-eyebrow">Get the most out of Key</p>
+            <h2 class="text-[20px] font-extrabold tracking-tight mt-1">Setup · 1 of 5 done</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="relative w-10 h-10">
+              <svg viewBox="0 0 36 36" class="w-10 h-10 progress-ring">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="#f2f2f2" stroke-width="3"/>
+                <circle cx="18" cy="18" r="15" fill="none" stroke="#1c39bb" stroke-width="3" stroke-dasharray="20 100" stroke-linecap="round"/>
+              </svg>
+              <span class="absolute inset-0 flex items-center justify-center text-[10px] font-extrabold tabular-nums">20%</span>
+            </div>
+            <button class="btn btn-ghost !text-[12px] !py-1.5">Skip for now</button>
+          </div>
+        </header>
+        <div id="setup-list" class="flex flex-col gap-2.5"></div>
+      </section>
+
+      <!-- 4. Quick wins — concrete things to do RIGHT NOW -->
+      <section class="fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <div>
+            <p class="section-eyebrow">Quick wins</p>
+            <h2 class="text-[20px] font-extrabold tracking-tight mt-1">Three things you can do in the next 5 minutes</h2>
+          </div>
+        </header>
+        <div id="quick-wins" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- 5. Suggested communities — picked based on intent (or default) -->
+      <section class="fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <div>
+            <p class="section-eyebrow">Communities Kai picked for you</p>
+            <h2 class="text-[20px] font-extrabold tracking-tight mt-1">Three places worth a look</h2>
+          </div>
+          <a href="communities.html" class="text-[13px] text-[#1c39bb] font-semibold hover:underline">Browse all</a>
+        </header>
+        <div id="suggested-comm" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- 6. Empty-state placeholders for the data-rich sections — explain what they'll fill with -->
+      <section class="fade-in">
+        <p class="section-eyebrow mb-3">What this page becomes</p>
+        <div class="card p-6">
+          <p class="text-[14px] text-[#404040] leading-[22px] mb-4">As you take actions, this page transforms. Within a week you'll see:</p>
+          <div class="grid md:grid-cols-2 gap-3">
+            <div class="flex gap-3 items-start"><div class="w-8 h-8 rounded-[8px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div><div><p class="text-[13px] font-bold">Today's signal</p><p class="text-[12px] text-[#707070] leading-[18px]">One curated opportunity per day with Kai's reasoning.</p></div></div>
+            <div class="flex gap-3 items-start"><div class="w-8 h-8 rounded-[8px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center shrink-0"><i data-lucide="calendar" class="w-4 h-4"></i></div><div><p class="text-[13px] font-bold">Your day timeline</p><p class="text-[12px] text-[#707070] leading-[18px]">Calendar + Kai nudges interleaved by time.</p></div></div>
+            <div class="flex gap-3 items-start"><div class="w-8 h-8 rounded-[8px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center shrink-0"><i data-lucide="activity" class="w-4 h-4"></i></div><div><p class="text-[13px] font-bold">Pulse from your channels</p><p class="text-[12px] text-[#707070] leading-[18px]">Top 3 community posts, surfaced and ranked.</p></div></div>
+            <div class="flex gap-3 items-start"><div class="w-8 h-8 rounded-[8px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center shrink-0"><i data-lucide="line-chart" class="w-4 h-4"></i></div><div><p class="text-[13px] font-bold">Your journey</p><p class="text-[12px] text-[#707070] leading-[18px]">Streak, profile growth, network growth, earnings.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Social proof — what real members did week 1 -->
+      <section class="fade-in card p-6">
+        <p class="section-eyebrow mb-3">In their first week, members on average…</p>
+        <div id="social-proof" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- Persona switcher -->
+      <section class="border-t border-[#e1e1e1] pt-5 mt-2">
+        <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold text-center mb-3">Preview as a different user</p>
+        <div id="persona-switch" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+      </section>
+
+      <footer class="text-center text-[11px] text-[#a3a3a3] py-4">
+        Key Design System 3.0 · DM Sans · brand <code>#1C39BB</code>
+      </footer>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const nu = KEY.newUser;
+
+      // 2. Intent picker (the very first interaction)
+      document.getElementById("intents").innerHTML = nu.intents.map(i => `
+        <button data-intent="${i.id}" data-example="${i.example.replace(/"/g,'&quot;')}" class="intent-tile group">
+          <div class="flex items-center gap-3 mb-1">
+            <div class="intent-icon"><i data-lucide="${i.icon}" class="w-4 h-4"></i></div>
+            <span class="text-[14px] font-bold">${i.label}</span>
+          </div>
+          <p class="text-[12px] text-[#707070] leading-[16px] pl-12">"${i.example}"</p>
+        </button>`).join("");
+
+      const followup = document.getElementById("intent-followup");
+      const exampleEl = document.getElementById("intent-example");
+      const goLink = document.getElementById("intent-go");
+      document.querySelectorAll("[data-intent]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".intent-tile").forEach(t => t.classList.remove("is-selected"));
+          btn.classList.add("is-selected");
+          const example = btn.dataset.example;
+          exampleEl.textContent = example;
+          goLink.href = "kai-chat.html?q=" + encodeURIComponent(example);
+          followup.classList.remove("hidden");
+          followup.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+      document.getElementById("intent-edit")?.addEventListener("click", () => {
+        const next = prompt("Edit your first prompt to Kai:", exampleEl.textContent);
+        if (next) {
+          exampleEl.textContent = next;
+          goLink.href = "kai-chat.html?q=" + encodeURIComponent(next);
+        }
+      });
+
+      // 3. Setup checklist
+      document.getElementById("setup-list").innerHTML = nu.setup.map((s,i) => {
+        const state = s.progress >= 100 ? "done" : (s.progress > 0 ? "in-progress" : "");
+        return `
+          <a href="${s.href}" class="setup-row ${state}">
+            <span class="setup-num">${state==='done'?'✓':i+1}</span>
+            <div class="w-9 h-9 rounded-[10px] bg-[#f5f6f9] text-[#404040] flex items-center justify-center shrink-0"><i data-lucide="${s.icon}" class="w-4 h-4"></i></div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[14px] font-bold leading-tight">${s.title}</p>
+              <p class="text-[12px] text-[#707070] mt-0.5">${s.desc}</p>
+            </div>
+            ${s.progress > 0 && s.progress < 100 ? `<span class="pblob brand">${s.progress}% done</span>` : ''}
+            <button class="setup-cta btn btn-ghost !py-1.5 !text-[12px]">${s.cta} <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+          </a>`;
+      }).join("");
+
+      // 4. Quick wins
+      const winIcon = { library: "book-open", event: "calendar", kai: "sparkles" };
+      document.getElementById("quick-wins").innerHTML = nu.quickWins.map(w => `
+        <a href="${w.href}" class="card p-5 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-px transition flex flex-col gap-2">
+          <div class="w-10 h-10 rounded-[10px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center"><i data-lucide="${winIcon[w.kind]}" class="w-5 h-5"></i></div>
+          <p class="font-bold text-[14px] leading-tight mt-1">${w.title}</p>
+          <p class="text-[12px] text-[#707070] mt-auto">${w.meta}</p>
+        </a>`).join("");
+
+      // 5. Suggested communities (use first 3 from KEY.communities not joined)
+      document.getElementById("suggested-comm").innerHTML = KEY.communities.filter(c=>!c.joined).slice(0,3).map(c => `
+        <a href="community-detail.html" class="card p-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-px transition flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-[10px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center font-extrabold">${c.name[0]}</div>
+            <div class="flex-1 min-w-0"><p class="font-bold text-[14px] truncate">${c.name}</p><p class="text-[11px] text-[#707070]">${c.members.toLocaleString()} members · ${c.mutual} mutual</p></div>
+          </div>
+          <p class="text-[12px] text-[#404040] leading-[18px]">Active in ${c.tags.slice(0,2).join(', ')}. Strong fit if you picked above.</p>
+          <button class="btn btn-primary !py-1.5 !text-[12px] mt-auto">Join</button>
+        </a>`).join("");
+
+      // 7. Social proof
+      document.getElementById("social-proof").innerHTML = nu.socialProof.map(([what,when]) => `
+        <div class="flex items-baseline gap-2">
+          <span class="text-[24px] font-extrabold tracking-tight bg-gradient-to-br from-[#1c39bb] to-[#0c184f] bg-clip-text text-transparent">${what.split(' ')[0]}</span>
+          <div><p class="text-[13px] text-[#19191b] font-semibold leading-tight">${what.split(' ').slice(1).join(' ')}</p><p class="text-[11px] text-[#707070]">${when}</p></div>
+        </div>`).join("");
+
+      // Persona switcher
+      document.getElementById("persona-switch").innerHTML = KEY.personas.map(p => `
+        <a href="${p.href}" class="card p-3 hover:shadow-md transition flex flex-col gap-0.5 ${p.id==='new'?'ring-2 ring-[#1c39bb]':''}">
+          <p class="text-[12px] font-extrabold leading-tight">${p.label}</p>
+          <p class="text-[10px] text-[#707070] leading-[14px]">${p.sub}</p>
+        </a>`).join("");
+
+      Layout.mount({ active: "home", right: false });
+      App.init();
+    </script>
+  </body>
+</html>

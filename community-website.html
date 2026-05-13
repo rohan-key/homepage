@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Builders · key.ai community</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      .ww-hero { background: linear-gradient(135deg, #1c39bb 0%, #142885 60%, #0c184f 100%); }
+    </style>
+  </head>
+  <body data-page="communities" class="bg-white">
+    <!-- Public community website — replaces global app shell -->
+    <header class="border-b border-[#e1e1e1] sticky top-0 z-30 bg-white/90 backdrop-blur">
+      <div class="max-w-[1180px] mx-auto px-6 h-[64px] flex items-center gap-4">
+        <a href="community-website.html" class="flex items-center gap-3 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-200 to-indigo-200 flex items-center justify-center font-serif text-[18px]">A</div>
+          <div class="hidden sm:block">
+            <p class="font-semibold text-[15px] leading-none">AI Builders</p>
+            <p class="text-[11px] text-[#707070]">ai-builders.key.ai</p>
+          </div>
+        </a>
+        <nav class="hidden md:flex items-center gap-1 text-[14px] flex-1 ml-4">
+          <a href="#about" class="px-3 py-2 rounded-md hover:bg-[#eef0f3]">About</a>
+          <a href="#perks" class="px-3 py-2 rounded-md hover:bg-[#eef0f3]">Perks</a>
+          <a href="#members" class="px-3 py-2 rounded-md hover:bg-[#eef0f3]">Members</a>
+          <a href="#events" class="px-3 py-2 rounded-md hover:bg-[#eef0f3]">Events</a>
+          <a href="#pricing" class="px-3 py-2 rounded-md hover:bg-[#eef0f3]">Pricing</a>
+          <a href="#faq" class="px-3 py-2 rounded-md hover:bg-[#eef0f3]">FAQ</a>
+        </nav>
+        <a href="community-home.html" class="btn btn-ghost"><i data-lucide="log-in" class="w-4 h-4"></i>Open community</a>
+        <a href="#pricing" class="btn btn-primary">Join · $29/mo</a>
+      </div>
+      <!-- Owner-only view-as toggle (only renders if you're the owner) -->
+      <div class="hidden md:flex justify-end max-w-[1180px] mx-auto px-6 -mt-1 pb-2">
+        <nav class="viewas" title="View this community as…">
+          <a href="community-detail.html"><i data-lucide="shield" class="w-3.5 h-3.5"></i>Admin</a>
+          <a href="community-home.html"><i data-lucide="user" class="w-3.5 h-3.5"></i>Member</a>
+          <a href="community-website.html" class="is-active"><i data-lucide="globe" class="w-3.5 h-3.5"></i>Public</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="ww-hero text-white relative">
+      <div class="absolute inset-0" style="background: radial-gradient(circle at 80% 0%, rgba(255,255,255,.15), transparent 60%);"></div>
+      <div class="max-w-[1180px] mx-auto px-6 py-20 relative">
+        <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-[12px] font-semibold mb-5">
+          <span class="w-1.5 h-1.5 bg-emerald-300 rounded-full animate-pulse"></span> 1,842 online now · 12,480 members
+        </div>
+        <h1 class="font-serif text-[56px] md:text-[72px] leading-[1.05] max-w-[800px]">Build AI products with the people who already are.</h1>
+        <p class="text-[18px] text-white/85 mt-5 max-w-[640px]">Weekly playbooks · live mixers · vetted opportunities. Free for first 100 members of every cohort.</p>
+        <div class="flex flex-wrap gap-3 mt-8">
+          <a href="#pricing" class="btn bg-white text-[#1a1a1a] hover:bg-gray-100 !py-3 !px-5 !text-[15px]">Join AI Builders <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+          <a href="community-channels.html" class="btn bg-white/15 text-white hover:bg-white/25 !py-3 !px-5 !text-[15px]"><i data-lucide="compass" class="w-4 h-4"></i>Take a look inside</a>
+        </div>
+        <div class="mt-10 flex items-center gap-4 text-[12px] text-white/80">
+          <div class="flex -space-x-2">
+            <div class="w-8 h-8 rounded-full border-2 border-white bg-gradient-to-br from-pink-300 to-rose-500 text-white text-[11px] font-semibold flex items-center justify-center">MR</div>
+            <div class="w-8 h-8 rounded-full border-2 border-white bg-gradient-to-br from-amber-300 to-orange-500 text-white text-[11px] font-semibold flex items-center justify-center">AK</div>
+            <div class="w-8 h-8 rounded-full border-2 border-white bg-gradient-to-br from-emerald-300 to-teal-500 text-white text-[11px] font-semibold flex items-center justify-center">LH</div>
+            <div class="w-8 h-8 rounded-full border-2 border-white bg-gradient-to-br from-cyan-300 to-blue-500 text-white text-[11px] font-semibold flex items-center justify-center">SL</div>
+          </div>
+          <span>Maya, Aarav, Leila, Sasha and 12,476 others are inside.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="border-b border-[#e1e1e1]">
+      <div class="max-w-[1180px] mx-auto px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div><p class="font-serif text-[36px] leading-none">12,480</p><p class="text-[12px] text-[#707070] mt-1">Members</p></div>
+        <div><p class="font-serif text-[36px] leading-none">3,210</p><p class="text-[12px] text-[#707070] mt-1">Active this week</p></div>
+        <div><p class="font-serif text-[36px] leading-none">147</p><p class="text-[12px] text-[#707070] mt-1">Library posts</p></div>
+        <div><p class="font-serif text-[36px] leading-none">$8,420</p><p class="text-[12px] text-[#707070] mt-1">MRR earned by members</p></div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="max-w-[1180px] mx-auto px-6 py-16">
+      <div class="grid md:grid-cols-2 gap-10 items-start">
+        <div>
+          <p class="text-[12px] uppercase tracking-wider text-[#1c39bb] font-semibold">About this community</p>
+          <h2 class="font-serif text-[40px] leading-[1.1] mt-3">Where AI infra people actually ship.</h2>
+        </div>
+        <div class="text-[15px] leading-[26px] text-[#404040]">
+          <p>We're 12k+ engineers, founders and operators building the next wave of AI products. Weekly threads, monthly mixers, in-depth library, member-only opportunities feed. No fluff, no cross-posting from LinkedIn.</p>
+          <p class="mt-4">Every member is reviewed. Every channel is kept clean. Every opportunity is vetted by Kai before it hits your feed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Perks -->
+    <section id="perks" class="bg-[#f5f6f9] border-y border-[#e1e1e1]">
+      <div class="max-w-[1180px] mx-auto px-6 py-16">
+        <h2 class="font-serif text-[40px] leading-[1.1] max-w-[700px]">What you get inside.</h2>
+        <div id="perks-grid" class="grid md:grid-cols-3 gap-4 mt-10"></div>
+      </div>
+    </section>
+
+    <!-- Members preview -->
+    <section id="members" class="max-w-[1180px] mx-auto px-6 py-16">
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <p class="text-[12px] uppercase tracking-wider text-[#1c39bb] font-semibold">Members</p>
+          <h2 class="font-serif text-[40px] leading-[1.1] mt-2">12,480 builders, operators and founders.</h2>
+        </div>
+        <a href="community-channels.html" class="text-[14px] text-[#1c39bb] font-semibold hidden md:block">See member directory →</a>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3" id="member-tiles"></div>
+    </section>
+
+    <!-- Events -->
+    <section id="events" class="bg-[#f5f6f9] border-y border-[#e1e1e1]">
+      <div class="max-w-[1180px] mx-auto px-6 py-16">
+        <h2 class="font-serif text-[40px] leading-[1.1]">Upcoming events.</h2>
+        <div id="event-list" class="grid md:grid-cols-3 gap-4 mt-10"></div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="max-w-[1180px] mx-auto px-6 py-20 text-center">
+      <p class="text-[12px] uppercase tracking-wider text-[#1c39bb] font-semibold">Membership</p>
+      <h2 class="font-serif text-[44px] leading-[1.1] mt-2">One plan. No upsells.</h2>
+      <p class="text-[15px] text-[#707070] mt-3 max-w-[520px] mx-auto">First 7 days free. Cancel anytime. Member fees are processed by Stripe — Key takes a 5% platform fee on community revenue.</p>
+      <div class="card p-8 max-w-[420px] mx-auto mt-8 text-left">
+        <p class="font-semibold text-[14px]">Pro Member</p>
+        <p class="font-serif text-[48px] leading-none mt-2">$29<span class="text-[15px] text-[#707070] font-sans">/mo</span></p>
+        <ul class="text-[14px] mt-5 space-y-2">
+          <li class="flex gap-2 items-start"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mt-0.5 shrink-0"></i><span>All 6 channels + member-only #leadership</span></li>
+          <li class="flex gap-2 items-start"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mt-0.5 shrink-0"></i><span>Full library access (147 playbooks)</span></li>
+          <li class="flex gap-2 items-start"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mt-0.5 shrink-0"></i><span>Vetted opportunities feed</span></li>
+          <li class="flex gap-2 items-start"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mt-0.5 shrink-0"></i><span>Monthly Dubai mixer (in-person + virtual)</span></li>
+          <li class="flex gap-2 items-start"><i data-lucide="check" class="w-4 h-4 text-emerald-500 mt-0.5 shrink-0"></i><span>Community Kai trained on our library</span></li>
+        </ul>
+        <a href="community-home.html" class="btn btn-primary w-full justify-center mt-6">Start 7-day free trial</a>
+        <p class="text-[11px] text-[#707070] text-center mt-3">Powered by Stripe · Cancel anytime</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="bg-[#f5f6f9] border-t border-[#e1e1e1]">
+      <div class="max-w-[760px] mx-auto px-6 py-16">
+        <h2 class="font-serif text-[40px] leading-[1.1] text-center">Frequently asked.</h2>
+        <div id="faq-list" class="mt-8 space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#e1e1e1]">
+      <div class="max-w-[1180px] mx-auto px-6 py-10 flex flex-wrap justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-200 to-indigo-200 flex items-center justify-center font-semibold">A</div>
+            <p class="font-semibold">AI Builders</p>
+          </div>
+          <p class="text-[12px] text-[#707070] mt-2">A community on <a href="index.html" class="underline">key.ai</a> · founded 2024</p>
+        </div>
+        <div class="flex gap-8 text-[13px]">
+          <div><p class="font-semibold mb-2">Community</p><a href="#about" class="block text-[#707070] hover:text-[#1a1a1a]">About</a><a href="#perks" class="block text-[#707070] hover:text-[#1a1a1a]">Perks</a><a href="#events" class="block text-[#707070] hover:text-[#1a1a1a]">Events</a></div>
+          <div><p class="font-semibold mb-2">Legal</p><a href="#" class="block text-[#707070] hover:text-[#1a1a1a]">Terms</a><a href="#" class="block text-[#707070] hover:text-[#1a1a1a]">Privacy</a><a href="#" class="block text-[#707070] hover:text-[#1a1a1a]">Cookies</a></div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="assets/data.js"></script>
+    <script>
+      const w = KEY.communityWebsite;
+
+      // Perks
+      const perks = w.sections.find(s => s.type === "perks").items;
+      document.getElementById("perks-grid").innerHTML = perks.map(p => `
+        <div class="card p-5">
+          <div class="w-10 h-10 rounded-lg bg-[#e8ebf8] text-[#142885] flex items-center justify-center mb-3"><i data-lucide="${p.icon}" class="w-5 h-5"></i></div>
+          <p class="font-semibold text-[15px]">${p.title}</p>
+          <p class="text-[13px] text-[#707070] mt-1 leading-[20px]">${p.desc}</p>
+        </div>`).join("");
+
+      // Members tiles
+      const mem = [
+        ["MR","from-pink-300 to-rose-500","Maya R.","Founder · LedgerLoop"],
+        ["AK","from-amber-300 to-orange-500","Aarav K.","Eng Lead · Acme"],
+        ["LH","from-emerald-300 to-teal-500","Leila H.","Creator · Hub71"],
+        ["SL","from-cyan-300 to-blue-500","Sasha L.","Staff Eng · Stripe"],
+        ["RJ","bg-[#19191b]","Rohan J.","Founder · Key.ai"],
+        ["NK","from-violet-300 to-purple-500","Nadia K.","PM · Anthropic"],
+      ];
+      document.getElementById("member-tiles").innerHTML = mem.map(([i,c,n,role]) => `
+        <a href="profile.html" class="card p-4 text-center hover:shadow-md transition">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br ${c} text-white text-[14px] font-semibold flex items-center justify-center mx-auto">${i}</div>
+          <p class="text-[13px] font-semibold mt-2">${n}</p>
+          <p class="text-[11px] text-[#707070]">${role}</p>
+        </a>`).join("");
+
+      // Events
+      document.getElementById("event-list").innerHTML = KEY.opportunities.events.map((e,i) => `
+        <a href="events.html" class="card p-5 hover:shadow-md transition flex flex-col gap-2">
+          <div class="flex items-center gap-2 text-[12px] text-[#1c39bb] font-semibold uppercase tracking-wider"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>${["MAY 18","JUN 12","MAY 20"][i]}</div>
+          <p class="font-serif text-[20px] leading-[24px]">${e.title}</p>
+          <p class="text-[12px] text-[#707070]">${e.host} · ${e.going} going</p>
+          <button class="btn btn-ghost mt-auto w-full justify-center !text-[12px]">RSVP</button>
+        </a>`).join("");
+
+      // FAQ
+      const faqs = w.sections.find(s => s.type === "faq").items;
+      document.getElementById("faq-list").innerHTML = faqs.map(([q,a]) => `
+        <details class="card p-4 group">
+          <summary class="flex items-center justify-between cursor-pointer font-semibold text-[15px]">${q}<i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition"></i></summary>
+          <p class="text-[14px] text-[#404040] mt-3 leading-[22px]">${a}</p>
+        </details>`).join("");
+
+      if (window.lucide) lucide.createIcons();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      /* Premium-feel additions, scoped to home only — keeps the design system intact elsewhere */
+      .ambient {
+        background:
+          radial-gradient(120% 140% at 100% 0%, rgba(28,57,187,0.12) 0%, transparent 55%),
+          radial-gradient(80% 100% at 0% 100%, rgba(20,40,133,0.08) 0%, transparent 60%),
+          linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+        border: 1px solid #e1e1e1;
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+      .ambient::before {
+        content: "";
+        position: absolute; inset: 0;
+        background-image: radial-gradient(circle at 20% 20%, rgba(28,57,187,0.04) 0, transparent 1px);
+        background-size: 24px 24px;
+        pointer-events: none;
+        opacity: 0.6;
+      }
+      .live-dot { position: relative; }
+      .live-dot::after {
+        content: ""; position: absolute; inset: -3px; border-radius: 999px;
+        background: rgba(6,193,103,0.35); animation: pulse 2s ease-out infinite;
+      }
+      @keyframes pulse { 0%{transform:scale(0.8);opacity:.6} 100%{transform:scale(1.6);opacity:0} }
+      .section-eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: #707070; }
+      .timeline-rail::before {
+        content: ""; position: absolute; left: 52px; top: 8px; bottom: 8px; width: 1px;
+        background: linear-gradient(to bottom, #e1e1e1, #e1e1e1 50%, transparent);
+      }
+      /* ── Spotlight — animated mesh, grain, ticker, decision-pipeline ── */
+      .spot {
+        position: relative;
+        background: linear-gradient(135deg, #0c184f 0%, #142885 45%, #1c39bb 100%);
+        border-radius: 20px;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .spot-mesh {
+        position: absolute; inset: -40%;
+        background:
+          radial-gradient(38% 50% at 80% 18%, rgba(99,102,241,0.7), transparent 60%),
+          radial-gradient(50% 70% at 18% 88%, rgba(168,85,247,0.45), transparent 65%),
+          radial-gradient(30% 40% at 60% 50%, rgba(56,189,248,0.30), transparent 70%);
+        filter: blur(60px);
+        animation: meshDrift 22s ease-in-out infinite alternate;
+        z-index: 0;
+      }
+      @keyframes meshDrift {
+        0%   { transform: translate(0,0) scale(1)    rotate(0deg); }
+        50%  { transform: translate(-3%, 3%) scale(1.08) rotate(8deg); }
+        100% { transform: translate(2%,-2%) scale(0.97) rotate(-6deg); }
+      }
+      .spot-grain {
+        position: absolute; inset: 0;
+        background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
+        background-size: 3px 3px;
+        mix-blend-mode: overlay;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .spot-body-wrap { position: relative; z-index: 2; }
+
+      .spot-chip {
+        background: rgba(255,255,255,0.10);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.15);
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        color: rgba(255,255,255,0.92);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .spot-chip-live {
+        background: rgba(6,193,103,0.16);
+        border-color: rgba(6,193,103,0.35);
+        color: #86efac;
+      }
+      .spot-live-dot {
+        width: 6px; height: 6px;
+        border-radius: 999px;
+        background: #06c167;
+        box-shadow: 0 0 0 0 rgba(6,193,103,0.7);
+        animation: spotPulse 2.2s ease-out infinite;
+      }
+      @keyframes spotPulse {
+        0%   { box-shadow: 0 0 0 0 rgba(6,193,103,0.7); }
+        70%  { box-shadow: 0 0 0 8px rgba(6,193,103,0); }
+        100% { box-shadow: 0 0 0 0 rgba(6,193,103,0); }
+      }
+      .spot-title {
+        font-family: "DM Sans", system-ui, sans-serif;
+        font-size: 32px;
+        line-height: 38px;
+        letter-spacing: -0.02em;
+        font-weight: 800;
+        color: white;
+      }
+      .spot-quote {
+        margin-top: 22px;
+        padding-left: 14px;
+        border-left: 2px solid rgba(168,139,250,0.5);
+        max-width: 580px;
+      }
+      .spot-quote p {
+        font-style: italic;
+        font-size: 17px;
+        line-height: 25px;
+        color: rgba(255,255,255,0.95);
+        letter-spacing: -0.01em;
+      }
+      .spot-quote cite {
+        display: block;
+        font-style: normal;
+        font-size: 10px;
+        margin-top: 8px;
+        color: rgba(255,255,255,0.55);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      .spot-cta-primary {
+        background: white;
+        color: #142885;
+        font-weight: 700;
+        transition: box-shadow 0.25s ease, transform 0.15s ease;
+      }
+      .spot-cta-primary:hover {
+        box-shadow: 0 0 28px rgba(255,255,255,0.45), 0 4px 12px rgba(0,0,0,0.2);
+        transform: translateY(-1px);
+      }
+      .spot-cta-ghost {
+        background: rgba(255,255,255,0.08);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.18);
+        backdrop-filter: blur(8px);
+        transition: background 0.2s ease;
+      }
+      .spot-cta-ghost:hover { background: rgba(255,255,255,0.16); }
+
+      /* Decision pipeline — vertical stat ladder */
+      .spot-pipe {
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 16px;
+        padding: 18px;
+        backdrop-filter: blur(12px);
+        min-width: 240px;
+      }
+      .spot-pipe-row {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 7px 0;
+        position: relative;
+      }
+      .spot-pipe-row + .spot-pipe-row { border-top: 1px solid rgba(255,255,255,0.08); }
+      .spot-pipe-row .n {
+        font-size: 20px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        color: rgba(255,255,255,0.55);
+        min-width: 38px;
+      }
+      .spot-pipe-row .l { font-size: 12px; color: rgba(255,255,255,0.70); font-weight: 500; }
+      .spot-pipe-row.is-picked .n {
+        color: white;
+        background: linear-gradient(180deg, #ffffff, #c7d2fe);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-size: 28px;
+      }
+      .spot-pipe-row.is-picked .l { color: white; font-weight: 700; }
+      .spot-pipe-row.is-picked::after {
+        content: "";
+        position: absolute;
+        left: -6px; right: -6px; top: 50%;
+        height: 22px; transform: translateY(-50%);
+        border-radius: 8px;
+        background: linear-gradient(90deg, rgba(167,139,250,0.18), transparent 70%);
+        z-index: -1;
+      }
+
+      /* Live ticker */
+      .spot-ticker {
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(255,255,255,0.10);
+        overflow: hidden;
+        mask-image: linear-gradient(to right, transparent 0, black 6%, black 94%, transparent 100%);
+      }
+      .spot-ticker-row {
+        display: inline-flex;
+        gap: 32px;
+        font-size: 12px;
+        color: rgba(255,255,255,0.55);
+        animation: tickerScroll 40s linear infinite;
+        white-space: nowrap;
+        padding-right: 32px;
+      }
+      .spot-ticker-row strong { color: rgba(255,255,255,0.95); font-weight: 700; }
+      .spot-ticker-row em { font-style: normal; color: rgba(134,239,172,0.95); font-weight: 600; }
+      @keyframes tickerScroll {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .spot-mesh, .spot-live-dot, .spot-ticker-row { animation: none !important; }
+      }
+      @media (max-width: 768px) {
+        .spot { padding: 20px !important; }
+        .spot-title { font-size: 22px !important; line-height: 28px !important; }
+        .spot-pipe { padding: 14px; }
+        .spot-pipe-row.is-picked .n { font-size: 22px !important; }
+      }
+      @media (max-width: 640px) {
+        .ambient { padding: 20px !important; border-radius: 16px !important; }
+      }
+
+      /* ── "Your journey" — returning user motivation ────────── */
+      .journey {
+        position: relative;
+        background:
+          radial-gradient(80% 100% at 100% 0%, rgba(28,57,187,0.06), transparent 60%),
+          linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+        border: 1px solid #e1e1e1;
+        border-radius: 18px;
+        overflow: hidden;
+      }
+      .streak-flame {
+        background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .journey-card { display: flex; flex-direction: column; gap: 6px; }
+      .journey-card .v {
+        font-size: 24px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .journey-card .l { font-size: 11px; color: #707070; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+      .journey-card .d { font-size: 11px; color: #1c39bb; font-weight: 600; }
+      .mini-spark { display: flex; align-items: flex-end; gap: 2px; height: 18px; margin-top: 4px; }
+      .mini-spark span { width: 4px; background: linear-gradient(180deg, #1c39bb, #4961c9); border-radius: 1px; opacity: 0.85; }
+
+      /* ── Wallet animated sparkline / area chart ────────────── */
+      .wallet-burn { width: 100%; height: 56px; }
+      .wallet-burn .area { fill: url(#burn-area-grad); opacity: 0.8; }
+      .wallet-burn .line { fill: none; stroke: #1c39bb; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .wallet-burn .dot  { fill: #1c39bb; }
+      .wallet-burn .draw {
+        stroke-dasharray: 600;
+        stroke-dashoffset: 600;
+        animation: drawIn 1.4s ease-out forwards;
+      }
+      @keyframes drawIn { to { stroke-dashoffset: 0; } }
+
+      /* ── Continue with Kai — orbit-on-hover ────────────────── */
+      .kai-card { position: relative; overflow: hidden; }
+      .kai-card .orb-ring {
+        position: absolute;
+        left: 6px; top: 6px;
+        width: 38px; height: 38px;
+        border-radius: 999px;
+        opacity: 0;
+        transform: scale(0.6);
+        background:
+          conic-gradient(from 0deg, transparent 0deg, rgba(28,57,187,0.5) 90deg, transparent 180deg, rgba(167,139,250,0.4) 270deg, transparent 360deg);
+        filter: blur(6px);
+        transition: opacity 0.3s ease, transform 0.4s ease;
+        pointer-events: none;
+      }
+      .kai-card:hover .orb-ring {
+        opacity: 1;
+        transform: scale(1.4) rotate(180deg);
+      }
+      .kai-card .orb-ring-2 {
+        position: absolute;
+        left: -10px; top: -10px;
+        width: 60px; height: 60px;
+        border-radius: 999px;
+        border: 1px dashed rgba(28,57,187,0.25);
+        opacity: 0;
+        transition: opacity 0.4s ease, transform 0.6s ease;
+        pointer-events: none;
+      }
+      .kai-card:hover .orb-ring-2 {
+        opacity: 1;
+        transform: rotate(45deg);
+      }
+      .spark { display:flex; align-items:flex-end; gap:3px; height:24px; }
+      .spark span { width:6px; background: linear-gradient(180deg, #1c39bb, #4961c9); border-radius: 2px; }
+      .ticker { mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); }
+    </style>
+  </head>
+  <body data-page="home">
+    <main id="page" class="px-6 py-6 max-w-[1080px] mx-auto w-full flex flex-col gap-8">
+
+      <!-- 1. AMBIENT HERO — time-aware greeting, weather, live presence, integrated Kai input -->
+      <section class="ambient p-7 fade-in">
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
+          <div>
+            <p class="section-eyebrow">Tuesday · 12 May 2026 · evening</p>
+            <h1 class="text-[40px] leading-[44px] font-extrabold tracking-tight mt-1">
+              Hey <span class="bg-gradient-to-br from-[#1c39bb] to-[#0c184f] bg-clip-text text-transparent">Rohan</span>.
+            </h1>
+            <p class="text-[15px] text-[#404040] mt-2 max-w-[560px] leading-[22px]">
+              Three things worth your attention today: a 96%-match role at Acme AI, Maya wants to intro you, and tomorrow's mixer is 12-going from your communities.
+            </p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <div class="flex items-center gap-3 text-[12px] text-[#707070]">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#06c167] live-dot"></span><span class="font-semibold text-[#19191b]">1,842</span> online in your communities</span>
+              <span class="text-[#e1e1e1]">·</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="sun" class="w-3.5 h-3.5"></i>84°F · Dubai</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="chip chip-brand"><i data-lucide="gem" class="w-3 h-3"></i>Pro · $9/mo</span>
+              <a href="premium.html" class="chip hover:bg-[#eef0f3]">Upgrade</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kai integrated input -->
+        <form data-ask-kai class="relative">
+          <div class="flex items-start gap-4 p-4 rounded-[14px] bg-white border border-[#e1e1e1] focus-within:border-[#1c39bb] focus-within:shadow-[0_0_0_4px_rgba(28,57,187,0.08)] transition">
+            <div class="kai-orb-lg" style="width:38px;height:38px"></div>
+            <div class="flex-1 min-w-0">
+              <textarea rows="2" placeholder="Ask Kai anything — find a job, draft an intro, plan your week…" class="w-full resize-none text-[16px] leading-[22px] outline-none bg-transparent placeholder:text-[#a3a3a3]"></textarea>
+              <div class="flex flex-wrap gap-2 mt-2">
+                <button type="button" data-prompt="What should I focus on this week, given my goals?" class="chip hover:bg-[#eef0f3]">Plan my week</button>
+                <button type="button" data-prompt="Draft a 60-second intro Loom script for Acme AI" class="chip hover:bg-[#eef0f3]">Draft intro for Acme</button>
+                <button type="button" data-prompt="Who in my community should I talk to this week?" class="chip hover:bg-[#eef0f3]">Who to talk to</button>
+                <button type="button" data-prompt="Find me 3 grants I should apply to this month" class="chip hover:bg-[#eef0f3]">Find grants</button>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2 shrink-0">
+              <button type="button" class="w-9 h-9 rounded-[10px] hover:bg-[#f5f6f9] text-[#707070] flex items-center justify-center" title="Voice"><i data-lucide="mic" class="w-4 h-4"></i></button>
+              <button type="submit" class="w-9 h-9 rounded-[10px] bg-[#19191b] text-white flex items-center justify-center hover:bg-[#000]" title="Send"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- 1.5 YOUR JOURNEY — returning user motivation hook -->
+      <section class="fade-in journey p-6">
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
+          <div>
+            <p class="section-eyebrow">Your journey · May 2026</p>
+            <div class="flex items-baseline gap-3 mt-1">
+              <h2 class="text-[26px] font-extrabold tracking-tight leading-none"><span class="streak-flame">47</span> day streak</h2>
+              <span class="chip chip-brand">Top 5% in AI Builders</span>
+              <span class="chip">Builder · 6 mo</span>
+            </div>
+            <p class="text-[13px] text-[#707070] mt-2 max-w-[520px] leading-[18px]">3 days from your <strong class="text-[#19191b]">50-day milestone</strong> — unlocks 200 AI credits + a Builder badge upgrade. Don't break the streak.</p>
+          </div>
+          <a href="profile.html" class="btn btn-ghost"><i data-lucide="line-chart" class="w-4 h-4"></i>Open full journey</a>
+        </div>
+        <div id="journey-grid" class="grid grid-cols-2 md:grid-cols-5 gap-4"></div>
+      </section>
+
+      <!-- 2. SPOTLIGHT — animated mesh, editorial pull-quote, decision pipeline, live ticker -->
+      <section class="fade-in">
+        <header class="flex items-center justify-between mb-3">
+          <p class="section-eyebrow">Today's signal · curated by Kai</p>
+          <a href="recommendations.html" class="text-[13px] text-[#1c39bb] font-semibold hover:underline">See all signals</a>
+        </header>
+        <article class="spot p-7 md:p-8">
+          <div class="spot-mesh"></div>
+          <div class="spot-grain"></div>
+          <div class="spot-body-wrap grid md:grid-cols-[1fr_auto] gap-7 items-start">
+
+            <!-- Left: editorial -->
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-4 flex-wrap">
+                <span class="spot-chip spot-chip-live"><span class="spot-live-dot"></span>Live · <span data-since="120">2m ago</span></span>
+                <span class="spot-chip"><i data-lucide="hash" class="w-3 h-3"></i>jobs · AI Builders</span>
+                <span class="spot-chip"><span class="opacity-70">Match</span> <strong data-countup="96" class="ml-0.5 tabular-nums">0</strong>%</span>
+              </div>
+              <h2 class="spot-title">Acme AI is hiring a senior backend engineer — and Maya can intro you.</h2>
+              <p class="text-[14px] text-white/75 mt-3 max-w-[600px] leading-[22px]">96% skill match. Maya Reddy (AI Builders) personally knows their CTO. Posted 2h ago, 4 other AI Builders members already applied — being early matters here.</p>
+
+              <blockquote class="spot-quote">
+                <p>I picked this over 11 other roles because of mutual-intro strength, perfect stack overlap, and fresh posting velocity.</p>
+                <cite>Kai · daily pick</cite>
+              </blockquote>
+
+              <div class="flex flex-wrap gap-2 mt-6">
+                <a href="opportunity-detail.html" class="btn spot-cta-primary">Open & draft outreach <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                <a href="kai-chat.html?q=Why+did+you+pick+the+Acme+role+over+the+Stripe+one%3F" class="btn spot-cta-ghost"><i data-lucide="sparkles" class="w-4 h-4"></i>Why this, not Stripe?</a>
+              </div>
+            </div>
+
+            <!-- Right: decision pipeline -->
+            <div class="spot-pipe shrink-0 w-full md:w-auto">
+              <p class="text-[10px] uppercase tracking-[0.08em] text-white/55 font-bold mb-2">Selection pipeline · today</p>
+              <div class="spot-pipe-row"><span class="n">98</span><span class="l">roles scanned</span></div>
+              <div class="spot-pipe-row"><span class="n">12</span><span class="l">matched your stack</span></div>
+              <div class="spot-pipe-row"><span class="n">3</span><span class="l">in your network</span></div>
+              <div class="spot-pipe-row is-picked"><span class="n">1</span><span class="l">picked for you</span></div>
+            </div>
+          </div>
+
+          <!-- Live activity ticker — concrete social proof at bottom -->
+          <div class="spot-body-wrap spot-ticker">
+            <div class="spot-ticker-row">
+              <span><span class="spot-live-dot inline-block align-middle mr-1.5"></span><strong>Maya R.</strong> viewed · 3m ago</span>
+              <span><strong>Aarav K.</strong> applied · <em>just now</em></span>
+              <span><strong>Sasha L.</strong> saved · 1h ago</span>
+              <span><strong>Kai</strong> re-ranked top 5 · 2h ago</span>
+              <span><strong>Leila H.</strong> shared in #founders · 4h ago</span>
+              <!-- duplicated for seamless scroll -->
+              <span><span class="spot-live-dot inline-block align-middle mr-1.5"></span><strong>Maya R.</strong> viewed · 3m ago</span>
+              <span><strong>Aarav K.</strong> applied · <em>just now</em></span>
+              <span><strong>Sasha L.</strong> saved · 1h ago</span>
+              <span><strong>Kai</strong> re-ranked top 5 · 2h ago</span>
+              <span><strong>Leila H.</strong> shared in #founders · 4h ago</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3. TODAY — calendar timeline + Kai nudges interleaved -->
+      <section class="fade-in">
+        <header class="flex items-center justify-between mb-3">
+          <p class="section-eyebrow">Today</p>
+          <a href="events.html" class="text-[13px] text-[#1c39bb] font-semibold hover:underline">Open calendar</a>
+        </header>
+        <div class="card p-5 relative">
+          <div id="timeline" class="timeline-rail relative flex flex-col gap-3"></div>
+        </div>
+      </section>
+
+      <!-- 4. FOR YOU — mixed signal feed -->
+      <section class="fade-in">
+        <header class="flex items-center justify-between mb-3">
+          <p class="section-eyebrow">For you</p>
+          <a href="recommendations.html" class="text-[13px] text-[#1c39bb] font-semibold hover:underline">See all</a>
+        </header>
+        <div id="for-you" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- 5. PULSE — community activity (richer than counts) -->
+      <section class="fade-in">
+        <header class="flex items-center justify-between mb-3">
+          <p class="section-eyebrow">Pulse · in your communities</p>
+          <a href="community-channels.html" class="text-[13px] text-[#1c39bb] font-semibold hover:underline">Open channels</a>
+        </header>
+        <div id="pulse" class="card divide-y divide-[#f2f2f2]"></div>
+      </section>
+
+      <!-- 6. WALLET & PLAN — split: AI credits + active subscriptions + creator earnings -->
+      <section class="fade-in grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Credits — animated burn area chart -->
+        <div class="card p-5 flex flex-col gap-3 md:col-span-1">
+          <div class="flex items-center justify-between">
+            <p class="section-eyebrow">AI credit wallet</p>
+            <a href="premium.html" class="text-[12px] text-[#1c39bb] font-semibold hover:underline">Top-up</a>
+          </div>
+          <p class="text-[28px] font-extrabold tabular-nums leading-none">4,280<span class="text-[14px] text-[#707070] font-medium ml-1">credits</span></p>
+          <div class="match-bar"><span style="width:14%"></span></div>
+          <div class="flex justify-between text-[11px] text-[#707070]"><span>720 used / 5,000 included</span><span>Avg 31/day</span></div>
+          <!-- Last 14 days burn — animated draw-in -->
+          <div class="mt-2">
+            <div class="flex items-baseline justify-between mb-1">
+              <p class="text-[10px] uppercase tracking-wider text-[#a3a3a3] font-bold">Last 14 days</p>
+              <p class="text-[11px] text-[#707070]">Today: <strong class="text-[#19191b] tabular-nums">29</strong></p>
+            </div>
+            <svg id="wallet-burn" class="wallet-burn" viewBox="0 0 280 56" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="burn-area-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1c39bb" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#1c39bb" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path id="burn-area"  class="area" d=""></path>
+              <path id="burn-line"  class="line draw" d=""></path>
+              <circle id="burn-dot" class="dot" cx="0" cy="0" r="3"></circle>
+            </svg>
+          </div>
+          <div class="text-[11px] text-[#707070] flex items-center gap-1.5"><i data-lucide="repeat-2" class="w-3.5 h-3.5"></i>Auto top-up at 500 credits</div>
+        </div>
+
+        <!-- Subscriptions -->
+        <div class="card p-5 flex flex-col gap-3 md:col-span-1">
+          <p class="section-eyebrow">Active subscriptions</p>
+          <div id="subs-list" class="flex flex-col gap-2 mt-1"></div>
+          <a href="premium.html" class="text-[12px] text-[#1c39bb] font-semibold hover:underline mt-auto">Manage all</a>
+        </div>
+
+        <!-- Creator earnings (since you own AI Builders) -->
+        <div class="card p-5 flex flex-col gap-3 md:col-span-1">
+          <div class="flex items-center justify-between">
+            <p class="section-eyebrow">Creator · AI Builders</p>
+            <span class="chip chip-green !text-[10px]">+12% MoM</span>
+          </div>
+          <p class="text-[28px] font-extrabold tabular-nums leading-none">$8,420<span class="text-[14px] text-[#707070] font-medium ml-1">MRR</span></p>
+          <div id="spark" class="spark"></div>
+          <div class="flex justify-between text-[11px] text-[#707070] mt-1"><span>Next payout · 19 May</span><span class="font-semibold text-[#19191b] tabular-nums">$4,210</span></div>
+          <a href="community-billing.html" class="text-[12px] text-[#1c39bb] font-semibold hover:underline mt-auto">Open billing</a>
+        </div>
+      </section>
+
+      <!-- 7. CONTINUE WITH KAI -->
+      <section class="fade-in">
+        <header class="flex items-center justify-between mb-3">
+          <p class="section-eyebrow">Continue with Kai</p>
+          <a href="kai-chat.html" class="text-[13px] text-[#1c39bb] font-semibold hover:underline">Open Kai</a>
+        </header>
+        <div id="recent-kai" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- 8. DISCOVER — communities + library cross-content -->
+      <section class="fade-in">
+        <header class="flex items-center justify-between mb-3">
+          <p class="section-eyebrow">Discover</p>
+          <a href="communities.html" class="text-[13px] text-[#1c39bb] font-semibold hover:underline">Browse all</a>
+        </header>
+        <div id="discover" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- 9. INSIGHTS ribbon -->
+      <section class="fade-in card p-5">
+        <div class="flex items-center gap-2 mb-3">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#1c39bb]"></i>
+          <p class="section-eyebrow !mb-0">Today's insights</p>
+        </div>
+        <div id="insights" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+      </section>
+
+      <!-- Persona switcher -->
+      <section class="border-t border-[#e1e1e1] pt-5 mt-2">
+        <p class="text-[11px] uppercase tracking-wider text-[#707070] font-bold text-center mb-3">Preview as a different user</p>
+        <div id="persona-switch" class="grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+      </section>
+
+      <footer class="text-center text-[11px] text-[#a3a3a3] py-4">
+        Key Design System 3.0 · DM Sans · brand <code>#1C39BB</code>
+      </footer>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      // 3. Today timeline
+      const timelineIcon = { event: "calendar", kai: "sparkles", block: "moon", deadline: "alert-triangle" };
+      const timelineColor = { neutral: "bg-[#f5f6f9] text-[#404040]", brand: "bg-[#e8ebf8] text-[#142885]", warning: "bg-[#fff0e9] text-[#c54600]" };
+      document.getElementById("timeline").innerHTML = KEY.today.schedule.map((s,i) => {
+        const isNow = i === 1; // mark a row as "now" for the prototype
+        return `
+          <a href="${s.href || '#'}" class="relative flex items-start gap-5 group">
+            <div class="w-[44px] shrink-0 text-right pt-1.5">
+              <p class="text-[12px] font-bold tabular-nums ${isNow?'text-[#1c39bb]':'text-[#404040]'}">${s.time}</p>
+              ${isNow?'<p class="text-[10px] text-[#1c39bb] font-bold uppercase tracking-wider">Now</p>':''}
+            </div>
+            <div class="relative shrink-0 ml-1">
+              <div class="w-9 h-9 rounded-[10px] ${timelineColor[s.color]} flex items-center justify-center ring-4 ring-white"><i data-lucide="${timelineIcon[s.kind]}" class="w-4 h-4"></i></div>
+              ${isNow?'<span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#06c167] rounded-full live-dot"></span>':''}
+            </div>
+            <div class="flex-1 min-w-0 pb-3 group-hover:bg-[#fafbff] -mx-2 px-2 rounded-lg transition">
+              <p class="text-[14px] font-bold leading-tight">${s.title}</p>
+              <p class="text-[12px] text-[#707070] mt-0.5">${s.meta}</p>
+            </div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#a3a3a3] opacity-0 group-hover:opacity-100 transition mt-2"></i>
+          </a>`;
+      }).join("");
+
+      // 4. For You feed (3 cards in a row)
+      const kindLabel = { opportunity: "Job", person: "People", event: "Event" };
+      const kindIcon = { opportunity: "briefcase", person: "user", event: "calendar" };
+      document.getElementById("for-you").innerHTML = KEY.forYouFeed.slice(0,3).map(item => `
+        <a href="${item.href}" class="card p-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-px transition flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="chip chip-brand">${kindLabel[item.kind]}</span>
+            <span class="text-[16px] font-extrabold tabular-nums">${item.match}%</span>
+          </div>
+          <div class="w-10 h-10 rounded-[10px] bg-[#f5f6f9] text-[#404040] flex items-center justify-center"><i data-lucide="${kindIcon[item.kind]}" class="w-5 h-5"></i></div>
+          <div class="flex-1">
+            <p class="font-bold text-[14px] leading-tight">${item.title}</p>
+            <p class="text-[12px] text-[#707070] mt-1">${item.meta}</p>
+          </div>
+          <p class="text-[12px] text-[#404040] flex items-start gap-1.5 leading-[16px]"><i data-lucide="sparkles" class="w-3 h-3 text-[#1c39bb] mt-0.5 shrink-0"></i>${item.reason}</p>
+        </a>`).join("");
+
+      // 5. Pulse — community activity rows
+      document.getElementById("pulse").innerHTML = KEY.pulse.map((p,i) => `
+        <a href="${p.href}" class="flex gap-3 items-start p-4 hover:bg-[#fafafa] transition ${i===0?'rounded-t-[16px]':''} ${i===KEY.pulse.length-1?'rounded-b-[16px]':''}">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br ${p.color} text-white text-[12px] font-bold flex items-center justify-center shrink-0">${p.initials}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 text-[12px] text-[#707070] mb-1"><span class="font-bold text-[#19191b]">${p.author}</span>·<span class="font-semibold">${p.community}</span><span class="text-[#a3a3a3]">${p.channel}</span><span class="ml-auto text-[#a3a3a3]">${p.when}</span></div>
+            <p class="text-[14px] text-[#19191b] leading-[20px]">${p.excerpt}</p>
+            <div class="flex gap-3 text-[12px] text-[#707070] mt-2"><span class="flex items-center gap-1"><i data-lucide="heart" class="w-3.5 h-3.5"></i>${p.reactions}</span><span class="flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i>${p.replies}</span></div>
+          </div>
+        </a>`).join("");
+
+      // 6. Subscriptions list + sparkline
+      document.getElementById("subs-list").innerHTML = KEY.wallet.activeSubscriptions.map(s => `
+        <div class="flex items-start gap-2 text-[13px]">
+          <i data-lucide="${s.kind==='platform'?'gem':'users'}" class="w-3.5 h-3.5 text-[#707070] mt-1 shrink-0"></i>
+          <div class="flex-1 min-w-0"><p class="font-semibold leading-tight truncate">${s.name}</p><p class="text-[11px] text-[#707070]">Renews ${s.renews}</p></div>
+          <span class="text-[12px] font-bold tabular-nums shrink-0">${s.price}</span>
+        </div>`).join("");
+      const max = Math.max(...KEY.creatorEarnings.sparkline);
+      document.getElementById("spark").innerHTML = KEY.creatorEarnings.sparkline.map(v => `<span style="height:${(v/max*100).toFixed(0)}%"></span>`).join("");
+
+      // 7. Continue with Kai — orbit-on-hover
+      document.getElementById("recent-kai").innerHTML = KEY.conversations.slice(0,4).map(c => `
+        <a href="kai-chat.html?c=${c.id}" class="kai-card card p-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-px transition flex gap-3 items-start">
+          <div class="orb-ring"></div>
+          <div class="orb-ring-2"></div>
+          <div class="kai-orb shrink-0 relative" style="width:28px;height:28px"></div>
+          <div class="flex-1 min-w-0 relative">
+            <p class="font-bold text-[13px] truncate">${c.title}</p>
+            <p class="text-[12px] text-[#707070] line-clamp-2 mt-0.5">${c.snippet}</p>
+            <p class="text-[10px] text-[#a3a3a3] mt-1.5">${c.messages} msgs · ${c.when}</p>
+          </div>
+        </a>`).join("");
+
+      // 8. Discover (2 communities + 1 library)
+      const recCommunities = KEY.communities.filter(c => !c.joined).slice(0, 2);
+      const recLib = KEY.library.posts.slice(0, 1);
+      const discoverItems = [
+        ...recCommunities.map(c => ({ kind: "community", icon: "users", title: c.name, sub: `${c.members.toLocaleString()} members · ${c.mutual} mutual`, href: "community-detail.html", cta: "Join" })),
+        ...recLib.map(p => ({ kind: "library", icon: "book-open", title: p.title, sub: `${p.author} · ${p.reads.toLocaleString()} reads`, href: "library.html", cta: "Read" })),
+      ];
+      document.getElementById("discover").innerHTML = discoverItems.map(d => `
+        <a href="${d.href}" class="card p-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-px transition flex flex-col gap-3">
+          <div class="w-10 h-10 rounded-[10px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center"><i data-lucide="${d.icon}" class="w-5 h-5"></i></div>
+          <div class="flex-1">
+            <p class="font-bold text-[14px] leading-tight">${d.title}</p>
+            <p class="text-[12px] text-[#707070] mt-1">${d.sub}</p>
+          </div>
+          <button class="btn btn-ghost !py-1.5 !text-[12px] w-fit">${d.cta}</button>
+        </a>`).join("");
+
+      // 9. Insights
+      document.getElementById("insights").innerHTML = KEY.insights.map(i => `
+        <div class="flex gap-3 items-center p-3 rounded-[10px] bg-[#f5f6f9]">
+          <div class="w-8 h-8 rounded-[8px] bg-white border border-[#e1e1e1] flex items-center justify-center shrink-0"><i data-lucide="${i.icon}" class="w-3.5 h-3.5 text-[#1c39bb]"></i></div>
+          <p class="text-[13px] text-[#19191b]">${i.text}</p>
+        </div>`).join("");
+
+      // 1.5 Journey grid — value, delta, mini sparkline per metric
+      function miniSpark(arr) {
+        const max = Math.max(...arr);
+        return `<div class="mini-spark">${arr.map(v=>`<span style="height:${Math.max(15,(v/max*100)).toFixed(0)}%"></span>`).join("")}</div>`;
+      }
+      document.getElementById("journey-grid").innerHTML = KEY.journey.metrics.map(m => `
+        <div class="journey-card">
+          <p class="l">${m.label}</p>
+          <p class="v">${m.value}</p>
+          <p class="d">${m.delta}</p>
+          ${miniSpark(m.sparkline)}
+        </div>`).join("");
+
+      // Wallet — animated burn area chart
+      (function renderBurn() {
+        const W = 280, H = 56, P = 4;
+        const data = KEY.wallet.burn14d;
+        const max = Math.max(...data) * 1.1;
+        const dx = (W - P*2) / (data.length - 1);
+        const pts = data.map((v,i) => [P + i*dx, H - P - (v/max) * (H - P*2)]);
+        const linePath = pts.map((p,i) => (i===0?`M${p[0]},${p[1]}`:`L${p[0]},${p[1]}`)).join(" ");
+        const areaPath = `${linePath} L${pts[pts.length-1][0]},${H} L${pts[0][0]},${H} Z`;
+        document.getElementById("burn-area").setAttribute("d", areaPath);
+        document.getElementById("burn-line").setAttribute("d", linePath);
+        const last = pts[pts.length-1];
+        document.getElementById("burn-dot").setAttribute("cx", last[0]);
+        document.getElementById("burn-dot").setAttribute("cy", last[1]);
+      })();
+
+      // Spotlight: count-up animation on the match% (and any other [data-countup])
+      document.querySelectorAll("[data-countup]").forEach(el => {
+        const target = parseInt(el.dataset.countup, 10);
+        const dur = 1100;
+        const start = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, (now - start) / dur);
+          // ease-out cubic for the satisfying decel
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = Math.round(target * eased);
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+
+      // Spotlight: live "X ago" updater — re-renders every 30s based on data-since (seconds)
+      function fmtAgo(seconds) {
+        if (seconds < 60) return "just now";
+        const m = Math.floor(seconds / 60);
+        if (m < 60) return m + "m ago";
+        const h = Math.floor(m / 60);
+        if (h < 24) return h + "h ago";
+        return Math.floor(h / 24) + "d ago";
+      }
+      function refreshAgo() {
+        document.querySelectorAll("[data-since]").forEach(el => {
+          const baseSec = parseInt(el.dataset.since, 10);
+          const driftedSec = baseSec + Math.floor((performance.now() / 1000));
+          el.textContent = fmtAgo(driftedSec);
+        });
+      }
+      refreshAgo();
+      setInterval(refreshAgo, 30000);
+
+      // Persona switcher
+      document.getElementById("persona-switch").innerHTML = KEY.personas.map(p => `
+        <a href="${p.href}" class="card p-3 hover:shadow-md transition flex flex-col gap-0.5 ${p.id==='rich'?'ring-2 ring-[#1c39bb]':''}">
+          <p class="text-[12px] font-extrabold leading-tight">${p.label}</p>
+          <p class="text-[10px] text-[#707070] leading-[14px]">${p.sub}</p>
+        </a>`).join("");
+
+      Layout.mount({ active: "home", right: true });
+      App.init();
+    </script>
+  </body>
+</html>

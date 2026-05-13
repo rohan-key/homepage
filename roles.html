@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Roles & access</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body data-page="roles">
+    <main id="page" class="px-6 py-6 max-w-[1100px] mx-auto w-full flex flex-col gap-5">
+      <header class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-[24px] font-extrabold tracking-tight leading-[40px]">Roles & access</h1>
+          <p class="text-[14px] text-[#707070] mt-1">Control who can do what across <strong>AI Builders</strong>.</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-ghost"><i data-lucide="user-plus" class="w-4 h-4"></i>Invite people</button>
+          <button class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>New role</button>
+        </div>
+      </header>
+
+      <!-- Roles overview -->
+      <section>
+        <div id="role-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- Permission matrix -->
+      <section class="card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-[18px] font-bold tracking-tight">Permission matrix</h2>
+          <button class="btn btn-ghost"><i data-lucide="upload" class="w-4 h-4"></i>Export</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-[14px] min-w-[640px]">
+            <thead class="text-[12px] uppercase text-[#707070]">
+              <tr>
+                <th class="text-left py-3 pr-4">Permission</th>
+                <th class="text-center py-3 px-2">Owner</th>
+                <th class="text-center py-3 px-2">Admin</th>
+                <th class="text-center py-3 px-2">Moderator</th>
+                <th class="text-center py-3 px-2">Creator</th>
+                <th class="text-center py-3 px-2">Member</th>
+                <th class="text-center py-3 px-2">Guest</th>
+              </tr>
+            </thead>
+            <tbody id="matrix" class="divide-y divide-[#f2f2f2]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Members table -->
+      <section class="card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-[18px] font-bold tracking-tight">Members</h2>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 px-3 h-9 rounded-[10px] bg-[#eef0f3]">
+              <i data-lucide="search" class="w-4 h-4 text-[#707070]"></i>
+              <input placeholder="Search members…" class="bg-transparent outline-none text-[13px]"/>
+            </div>
+            <button class="btn btn-ghost"><i data-lucide="filter" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <table class="w-full text-[14px]">
+          <thead class="text-[12px] uppercase text-[#707070]">
+            <tr><th class="text-left py-2">Name</th><th class="text-left py-2">Role</th><th class="text-left py-2">Joined</th><th class="text-left py-2">Last active</th><th class="text-right py-2"></th></tr>
+          </thead>
+          <tbody id="members-tbody" class="divide-y divide-[#f2f2f2]"></tbody>
+        </table>
+      </section>
+
+      <!-- Invite link -->
+      <section class="card p-5 flex flex-wrap items-center gap-4">
+        <i data-lucide="link" class="w-5 h-5 text-[#1c39bb]"></i>
+        <div class="flex-1 min-w-[260px]">
+          <p class="font-semibold text-[14px]">Invite link · auto-assigns Member role</p>
+          <p class="text-[12px] text-[#707070]">https://key.ai/c/ai-builders/invite/abc123 · expires in 7 days</p>
+        </div>
+        <button class="btn btn-ghost"><i data-lucide="copy" class="w-4 h-4"></i>Copy</button>
+        <button class="btn btn-ghost">Reset</button>
+      </section>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      // Role tiles
+      document.getElementById("role-grid").innerHTML = KEY.roles.map(r => `
+        <div class="card p-4 hover:shadow-md transition">
+          <div class="flex items-center justify-between"><span class="chip ${r.color}">${r.name}</span><span class="text-[12px] text-[#707070]">${r.count.toLocaleString()} ${r.count===1?'person':'people'}</span></div>
+          <p class="text-[13px] text-[#404040] mt-3 leading-[18px]">${r.desc}</p>
+          <button class="text-[12px] text-[#1c39bb] font-semibold mt-3">Edit role →</button>
+        </div>`).join("");
+
+      // Matrix
+      document.getElementById("matrix").innerHTML = KEY.permissionMatrix.map(row => {
+        const c = (v) => v ? `<span class="text-emerald-600 font-bold">●</span>` : `<span class="text-[#d4d4d4]">—</span>`;
+        return `
+          <tr>
+            <td class="py-2.5 pr-4 font-medium">${row.feature}</td>
+            <td class="py-2.5 text-center">${c(row.roles.owner)}</td>
+            <td class="py-2.5 text-center">${c(row.roles.admin)}</td>
+            <td class="py-2.5 text-center">${c(row.roles.moderator)}</td>
+            <td class="py-2.5 text-center">${c(row.roles.creator)}</td>
+            <td class="py-2.5 text-center">${c(row.roles.member)}</td>
+            <td class="py-2.5 text-center">${c(row.roles.guest)}</td>
+          </tr>`;
+      }).join("");
+
+      // Members table — uses JS template literal so backtick-interpolation actually runs
+      const members = [
+        { name: "Rohan Jain",    initials: "RJ", color: "bg-[#19191b]",                       role: "Owner",     joined: "Jan 2024", active: "Now" },
+        { name: "Maya Reddy",    initials: "MR", color: "bg-gradient-to-br from-pink-300 to-rose-500", role: "Admin",     joined: "Mar 2024", active: "2h ago" },
+        { name: "Aarav Kapoor",  initials: "AK", color: "bg-gradient-to-br from-amber-300 to-orange-500", role: "Moderator", joined: "Apr 2024", active: "1d ago" },
+        { name: "Leila Hassan",  initials: "LH", color: "bg-gradient-to-br from-emerald-300 to-teal-500", role: "Creator",   joined: "Jun 2024", active: "3h ago" },
+        { name: "Sasha Lin",     initials: "SL", color: "bg-gradient-to-br from-cyan-300 to-blue-500",    role: "Member",    joined: "Aug 2024", active: "5d ago" },
+      ];
+      const roleChip = (r) => {
+        const map = { Owner: "bg-[#fff0ee] text-[#de1135]", Admin: "bg-[#fff0e9] text-[#c54600]", Moderator: "bg-[#e8ebf8] text-[#142885]", Creator: "bg-[#eaf6ed] text-[#166c3b]", Member: "bg-[#f5f6f9] text-[#404040]", Guest: "bg-[#f5f6f9] text-[#a3a3a3]" };
+        return `<span class="chip ${map[r]||map.Member}">${r}</span>`;
+      };
+      document.getElementById("members-tbody").innerHTML = members.map(m => `
+        <tr class="hover:bg-[#fafafa]">
+          <td class="py-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full ${m.color} text-white text-[11px] font-bold flex items-center justify-center">${m.initials}</div>
+              <span class="font-medium text-[14px]">${m.name}</span>
+            </div>
+          </td>
+          <td class="py-3">${roleChip(m.role)}</td>
+          <td class="py-3 text-[#707070]">${m.joined}</td>
+          <td class="py-3 text-[#707070]">${m.active}</td>
+          <td class="py-3 text-right"><button class="text-[#707070] hover:text-[#19191b]"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button></td>
+        </tr>`).join("");
+
+      Layout.mount({ active: "roles", right: false });
+      App.init();
+    </script>
+  </body>
+</html>

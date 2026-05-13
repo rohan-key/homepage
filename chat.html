@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Direct messages</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      .dm-shell { display: grid; grid-template-columns: 320px 1fr 300px; height: calc(100vh - 56px); }
+      @media (max-width: 1280px) { .dm-shell { grid-template-columns: 320px 1fr; } .dm-rail-r { display: none; } }
+      @media (max-width: 768px) {
+        .dm-shell { grid-template-columns: 1fr; }
+        .dm-inbox {
+          position: fixed; top: 56px; left: 0;
+          width: min(320px, 88vw); height: calc(100dvh - 56px);
+          z-index: 60; transform: translateX(-100%);
+          transition: transform 0.25s ease;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        }
+        .dm-inbox.is-open { transform: translateX(0); }
+        #thread { padding-left: 12px !important; padding-right: 12px !important; }
+        .composer-wrap { padding: 10px 12px 12px !important; }
+        .pinned-bar { padding: 8px 12px; }
+      }
+      .dm-inbox { background: white; border-right: 1px solid #e1e1e1; display: flex; flex-direction: column; }
+      .dm-stage { background: #fafbff; display: flex; flex-direction: column; min-width: 0; }
+      .dm-rail-r { background: white; border-left: 1px solid #e1e1e1; overflow-y: auto; }
+      .dm-tab { padding: 4px 11px; font-size: 12px; font-weight: 700; border-radius: 7px; color: #707070; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; }
+      .dm-tab.is-active { background: #19191b; color: white; }
+      .dm-tab:hover:not(.is-active) { background: #f5f6f9; color: #19191b; }
+      .dm-row { display: flex; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #f2f2f2; cursor: pointer; transition: background 0.15s ease; }
+      .dm-row:hover { background: #fafbff; }
+      .dm-row.is-active { background: #e8ebf8; }
+      .dm-row.is-active .dm-name { color: #142885; }
+      .pinned-bar { padding: 10px 16px; background: linear-gradient(180deg, #fafbff, white); border-bottom: 1px solid #e1e1e1; display: flex; align-items: center; gap: 10px; }
+      .pinned-bar .pin-ico { width: 28px; height: 28px; border-radius: 8px; background: #e8ebf8; color: #142885; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .bubble-wrap { display: flex; gap: 10px; padding: 6px 0; }
+      .bubble-wrap.is-self { justify-content: flex-end; }
+      .bubble-wrap .av { width: 28px; height: 28px; border-radius: 999px; flex-shrink: 0; color: white; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; align-self: flex-end; margin-bottom: 14px; }
+      .bubble { max-width: 70%; padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 20px; position: relative; }
+      .bubble.them { background: white; color: #19191b; border: 1px solid #e1e1e1; border-top-left-radius: 6px; }
+      .bubble.me { background: #19191b; color: white; border-top-right-radius: 6px; }
+      .bubble .time { display: block; font-size: 10px; opacity: 0.6; margin-top: 4px; font-variant-numeric: tabular-nums; }
+      .bubble .read { color: #6daafb; font-size: 10px; margin-left: 4px; font-weight: 700; }
+      .bubble:hover .reaction-add { opacity: 1; }
+      .reaction-add { position: absolute; top: -10px; right: -8px; width: 22px; height: 22px; background: white; border: 1px solid #e1e1e1; border-radius: 999px; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.15s ease; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+      .reactions { display: flex; gap: 4px; margin-top: 4px; padding-left: 38px; }
+      .reaction { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; background: #f5f6f9; border: 1px solid #e1e1e1; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer; }
+      .reaction.is-mine { background: #e8ebf8; border-color: #b9c2ea; color: #142885; }
+
+      .att { margin-top: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 10px; display: flex; gap: 10px; cursor: pointer; transition: background 0.15s ease; }
+      .bubble.them .att { background: #fafbff; border-color: #e1e1e1; }
+      .att:hover { background: rgba(255,255,255,0.16); }
+      .bubble.them .att:hover { background: #f0f2ff; }
+      .att-stand { background: white; border: 1px solid #e1e1e1; border-radius: 14px; max-width: 70%; padding: 14px; cursor: pointer; transition: all 0.15s ease; }
+      .att-stand:hover { border-color: #1c39bb; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
+      .att-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .att-opportunity .att-icon { background: linear-gradient(135deg, #1c39bb, #0c184f); color: white; }
+      .att-person .att-icon      { background: linear-gradient(135deg, #ec4899, #f59e0b); color: white; }
+      .att-event .att-icon       { background: #fff0e9; color: #c54600; }
+      .att-voice .att-icon       { background: #e8ebf8; color: #142885; }
+      .att-file .att-icon        { background: #f5f6f9; color: #404040; }
+
+      .wave { display: flex; align-items: center; gap: 2px; height: 24px; flex: 1; }
+      .wave span { width: 3px; background: #142885; border-radius: 1px; opacity: 0.6; }
+      .wave span:nth-child(odd) { opacity: 0.4; }
+      .voice-progress { font-size: 11px; color: #707070; font-variant-numeric: tabular-nums; }
+
+      .typing { display: inline-flex; gap: 3px; padding: 8px 12px; background: white; border: 1px solid #e1e1e1; border-radius: 18px; border-top-left-radius: 6px; }
+      .typing span { width: 6px; height: 6px; border-radius: 999px; background: #707070; animation: typingBounce 1.2s infinite; }
+      .typing span:nth-child(2) { animation-delay: 0.15s; }
+      .typing span:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes typingBounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+      .sr-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px 0; }
+      .sr-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: white; border: 1px solid #e1e1e1; border-radius: 999px; font-size: 12px; font-weight: 600; color: #404040; cursor: pointer; transition: all 0.15s ease; }
+      .sr-chip:hover { border-color: #1c39bb; color: #142885; background: #fafbff; }
+
+      .composer-wrap { padding: 12px 16px 16px; background: white; border-top: 1px solid #e1e1e1; }
+      .composer-bar { display: flex; align-items: end; gap: 6px; background: #fafbff; border: 1.5px solid #e1e1e1; border-radius: 18px; padding: 4px 4px 4px 8px; transition: all 0.15s ease; }
+      .composer-bar:focus-within { background: white; border-color: #1c39bb; box-shadow: 0 0 0 4px rgba(28,57,187,0.06); }
+      .composer-bar textarea { flex: 1; min-height: 36px; max-height: 140px; padding: 8px 6px; font: 14px / 20px "DM Sans", sans-serif; background: transparent; border: none; outline: none; resize: none; }
+      .composer-bar .ico-btn { width: 32px; height: 32px; border-radius: 999px; color: #707070; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease; flex-shrink: 0; }
+      .composer-bar .ico-btn:hover { background: #f5f6f9; color: #19191b; }
+      .composer-bar .send-btn { background: #19191b; color: white; }
+      .composer-bar .send-btn:hover { background: #000; }
+
+      .qa-tile { padding: 10px; border-radius: 10px; border: 1px solid #e1e1e1; background: white; cursor: pointer; transition: all 0.15s ease; text-align: left; }
+      .qa-tile:hover { border-color: #1c39bb; background: #fafbff; }
+    </style>
+  </head>
+  <body data-page="chat">
+    <div class="dm-shell" id="page">
+
+      <aside class="dm-inbox">
+        <div class="p-3 border-b border-[#e1e1e1]">
+          <div class="flex items-center justify-between mb-2">
+            <h1 class="text-[18px] font-extrabold tracking-tight">Messages</h1>
+            <button class="btn btn-primary !py-1.5 !px-2"><i data-lucide="pencil-line" class="w-4 h-4"></i></button>
+          </div>
+          <p class="text-[10px] text-[#707070]">DMs across all your communities. Channels live inside each community.</p>
+        </div>
+        <div class="p-2 border-b border-[#e1e1e1]">
+          <div class="flex items-center gap-2 px-2 h-8 rounded-[10px] bg-[#f5f6f9]">
+            <i data-lucide="search" class="w-4 h-4 text-[#707070]"></i>
+            <input placeholder="Search messages…" class="bg-transparent outline-none text-[12px] flex-1"/>
+          </div>
+        </div>
+        <div id="dm-tabs" class="flex gap-1 px-3 py-2 border-b border-[#e1e1e1] overflow-x-auto"></div>
+        <div id="dm-list" class="flex-1 overflow-y-auto"></div>
+        <div class="p-3 border-t border-[#e1e1e1] text-[11px] text-[#707070]">
+          <span class="flex items-center gap-1.5"><i data-lucide="info" class="w-3 h-3"></i>Looking for channels? Open a community.</span>
+        </div>
+      </aside>
+
+      <section class="dm-stage min-w-0">
+        <header class="px-3 sm:px-6 h-14 border-b border-[#e1e1e1] bg-white flex items-center gap-3 shrink-0">
+          <button id="inbox-toggle" class="md:hidden w-8 h-8 rounded-[8px] hover:bg-[#f5f6f9] flex items-center justify-center" title="Inbox"><i data-lucide="menu" class="w-4 h-4"></i></button>
+          <div class="relative shrink-0">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-pink-300 to-rose-500 text-white flex items-center justify-center font-extrabold">MR</div>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#06c167] rounded-full border-2 border-white"></span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-bold text-[14px] truncate">Maya Reddy</p>
+            <p class="text-[11px] text-[#707070]">Online · Met in <a href="community-website.html" class="underline">AI Builders</a></p>
+          </div>
+          <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="phone" class="w-4 h-4"></i></button>
+          <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="video" class="w-4 h-4"></i></button>
+          <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="search" class="w-4 h-4"></i></button>
+          <button class="btn btn-ghost !py-1.5 !px-2.5"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+        </header>
+
+        <div class="pinned-bar">
+          <div class="pin-ico"><i data-lucide="pin" class="w-3.5 h-3.5"></i></div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[12px] font-bold leading-tight truncate">Acme AI · Senior Backend Engineer</p>
+            <p class="text-[11px] text-[#707070]">Maya pinned this earlier · 96% match</p>
+          </div>
+          <a href="opportunity-detail.html" class="btn btn-ghost !py-1 !px-2 !text-[11px]">Open <i data-lucide="arrow-up-right" class="w-3 h-3"></i></a>
+        </div>
+
+        <div id="thread" class="flex-1 overflow-y-auto px-6 py-4 max-w-[820px] mx-auto w-full"></div>
+
+        <div id="sr-row" class="sr-row max-w-[820px] mx-auto w-full"></div>
+
+        <div class="composer-wrap">
+          <div class="max-w-[820px] mx-auto">
+            <div class="composer-bar">
+              <button type="button" class="ico-btn" title="Attach"><i data-lucide="paperclip" class="w-4 h-4"></i></button>
+              <button type="button" class="ico-btn" title="Emoji"><i data-lucide="smile" class="w-4 h-4"></i></button>
+              <textarea id="dm-input" placeholder="Message Maya"></textarea>
+              <button type="button" class="ico-btn" title="Voice note"><i data-lucide="mic" class="w-4 h-4"></i></button>
+              <button type="button" class="ico-btn" title="Ask Kai to draft" style="background:#e8ebf8;color:#142885">
+                <div class="kai-orb" style="width:14px;height:14px"></div>
+              </button>
+              <button type="button" class="ico-btn send-btn" title="Send"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="dm-rail-r">
+        <div class="p-5 flex flex-col gap-5">
+          <div class="card p-4 text-center">
+            <div class="relative w-16 h-16 mx-auto">
+              <div class="w-16 h-16 rounded-full bg-gradient-to-br from-pink-300 to-rose-500 text-white text-[20px] font-extrabold flex items-center justify-center">MR</div>
+              <span class="absolute bottom-0 right-0 w-4 h-4 bg-[#06c167] rounded-full border-[3px] border-white"></span>
+            </div>
+            <p class="text-[15px] font-extrabold tracking-tight mt-2">Maya Reddy</p>
+            <p class="text-[11px] text-[#707070]">Founder · LedgerLoop · Dubai</p>
+            <div class="flex gap-1 justify-center mt-3">
+              <a href="profile-public.html" class="btn btn-ghost !py-1.5 !px-2.5 !text-[11px]"><i data-lucide="external-link" class="w-3.5 h-3.5"></i>Profile</a>
+              <button class="btn btn-ghost !py-1.5 !px-2.5 !text-[11px]"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i>Follow</button>
+            </div>
+          </div>
+
+          <div class="card p-4">
+            <h3 class="text-[12px] font-bold mb-2 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#1c39bb]"></i>Kai context</h3>
+            <p class="text-[12px] text-[#404040] leading-[18px]">You and Maya are both in <strong>AI Builders</strong>. She's mentioned you in #jobs (1) and #founders (2) this month. Last topic: <em>Acme AI senior backend role</em>.</p>
+          </div>
+
+          <div>
+            <h3 class="text-[11px] uppercase tracking-wider text-[#707070] font-bold mb-2 px-1">Smart actions</h3>
+            <div id="qa-grid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <div class="card p-4">
+            <h3 class="text-[12px] font-bold mb-2">Shared with Maya</h3>
+            <ul class="text-[12px] space-y-1.5 text-[#404040]">
+              <li class="flex items-center gap-2"><i data-lucide="users" class="w-3.5 h-3.5 text-[#707070]"></i>2 communities</li>
+              <li class="flex items-center gap-2"><i data-lucide="calendar" class="w-3.5 h-3.5 text-[#707070]"></i>Both RSVP'd to the mixer</li>
+              <li class="flex items-center gap-2"><i data-lucide="briefcase" class="w-3.5 h-3.5 text-[#707070]"></i>1 saved opportunity</li>
+              <li class="flex items-center gap-2"><i data-lucide="paperclip" class="w-3.5 h-3.5 text-[#707070]"></i>3 files exchanged</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const inb = KEY.dmInbox;
+      const dm = KEY.dmRich;
+
+      document.getElementById("dm-tabs").innerHTML = inb.tabs.map((t,i) => `
+        <button class="dm-tab ${i===0?'is-active':''}">${t.label}${t.count?` <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#1c39bb] text-white">${t.count}</span>`:''}</button>
+      `).join("");
+
+      const presence = { online: "bg-[#06c167]", away: "bg-[#fc823a]", offline: "bg-gray-300" };
+      document.getElementById("dm-list").innerHTML = inb.conversations.map((c,i) => `
+        <a href="chat.html?c=${c.id}" class="dm-row ${i===0?'is-active':''}">
+          <div class="relative shrink-0">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br ${c.color} text-white text-[12px] font-bold flex items-center justify-center">${c.initials}</div>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 ${presence[c.presence]} rounded-full border-2 border-white"></span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2"><p class="dm-name text-[13px] font-bold truncate">${c.name}${c.group?` <span class="text-[#707070] font-normal">· ${c.group}</span>`:''}</p><p class="text-[11px] text-[#707070] shrink-0">${c.when}</p></div>
+            <p class="text-[12px] text-[#707070] truncate">${c.lastMsg}</p>
+            <div class="flex items-center gap-1.5 mt-1">
+              ${c.fromCommunity ? `<span class="chip !text-[10px] !py-0.5 !px-1.5" style="background:#e8ebf8;color:#142885">via ${c.fromCommunity}</span>` : ''}
+              ${c.eventChat ? `<span class="chip !text-[10px] !py-0.5 !px-1.5 chip-amber">Event chat</span>` : ''}
+              ${c.request ? `<span class="chip !text-[10px] !py-0.5 !px-1.5 chip-brand">Request</span>` : ''}
+            </div>
+          </div>
+          ${c.unread ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#1c39bb] text-white shrink-0 mt-1 self-start tabular-nums">${c.unread}</span>` : ''}
+        </a>`).join("");
+
+      function richCard(att) {
+        if (att.kind === "opportunity") {
+          return `<a href="${att.href}" class="att att-${att.kind} flex items-start">
+            <div class="att-icon"><i data-lucide="briefcase" class="w-4 h-4"></i></div>
+            <div class="flex-1 min-w-0">
+              <span style="font-size:9px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#1c39bb">Opportunity</span>
+              <p class="text-[13px] font-extrabold leading-tight">${att.title}</p>
+              <p class="text-[11px] text-[#707070] mt-0.5">${att.meta}</p>
+              <div class="flex flex-wrap gap-1 mt-1.5">${(att.tags||[]).map(t=>`<span style="font-size:10px;padding:2px 7px;background:#f5f6f9;border-radius:999px;color:#404040;font-weight:600">${t}</span>`).join("")}</div>
+            </div>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#a3a3a3]"></i>
+          </a>`;
+        }
+        if (att.kind === "person") {
+          return `<a href="${att.href}" class="att att-${att.kind} flex items-start">
+            <div class="att-icon"><i data-lucide="user" class="w-4 h-4"></i></div>
+            <div class="flex-1 min-w-0">
+              <span style="font-size:9px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#ec4899">Person</span>
+              <p class="text-[13px] font-extrabold leading-tight">${att.title}</p>
+              <p class="text-[11px] text-[#707070] mt-0.5">${att.meta}</p>
+            </div>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#a3a3a3]"></i>
+          </a>`;
+        }
+        if (att.kind === "event") {
+          return `<a href="${att.href}" class="att att-${att.kind} flex items-start">
+            <div class="att-icon"><i data-lucide="calendar" class="w-4 h-4"></i></div>
+            <div class="flex-1 min-w-0">
+              <span style="font-size:9px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#c54600">Event</span>
+              <p class="text-[13px] font-extrabold leading-tight">${att.title}</p>
+              <p class="text-[11px] text-[#707070] mt-0.5">${att.meta}</p>
+            </div>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-[#a3a3a3]"></i>
+          </a>`;
+        }
+        if (att.kind === "voice") {
+          const heights = [40,60,80,55,90,70,45,85,65,95,50,75,60,40,55,80,70,90,45,60,75,85,50,40,65,95,55,70,80,45];
+          return `<div class="att att-voice flex flex-wrap items-center gap-3">
+            <button class="att-icon" style="width:36px;height:36px"><i data-lucide="play" class="w-4 h-4"></i></button>
+            <div class="wave">${heights.map(h=>`<span style="height:${h}%"></span>`).join("")}</div>
+            <span class="voice-progress">0:00 / 0:${att.durationSec}</span>
+            <button title="Show transcript" class="text-[#707070] hover:text-[#19191b]" data-toggle-transcript><i data-lucide="captions" class="w-3.5 h-3.5"></i></button>
+            ${att.transcript ? `<div class="hidden mt-2 w-full text-[11px] text-[#707070] italic" data-transcript>"${att.transcript}"</div>` : ""}
+          </div>`;
+        }
+        if (att.kind === "file") {
+          return `<a href="#" class="att att-file flex items-center gap-3">
+            <div class="att-icon"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[13px] font-bold leading-tight truncate">${att.filename}</p>
+              <p class="text-[11px] text-[#707070]">${att.size} · ${att.pages} pages · PDF</p>
+            </div>
+            <button class="text-[#707070] hover:text-[#19191b]"><i data-lucide="download" class="w-3.5 h-3.5"></i></button>
+          </a>`;
+        }
+        return "";
+      }
+
+      const thread = document.getElementById("thread");
+      thread.innerHTML = dm.messages.map(m => {
+        const reactionsHtml = (m.reactions || []).length ? `
+          <div class="reactions" ${m.self?'style="justify-content:flex-end;padding-right:38px;padding-left:0"':''}>${m.reactions.map(r => `<span class="reaction ${r.byMe?'is-mine':''}">${r.e} ${r.n}</span>`).join("")}</div>` : "";
+
+        if (m.attach && !m.text) {
+          if (m.self) {
+            return `<div class="bubble-wrap is-self"><div class="att-stand">${richCard(m.attach)}</div><div class="av bg-gradient-to-br from-indigo-500 to-violet-600">RJ</div></div>`;
+          }
+          return `<div class="bubble-wrap"><div class="av bg-gradient-to-br ${m.color}">${m.initials}</div><div class="att-stand">${richCard(m.attach)}</div></div>`;
+        }
+
+        const inner = `
+          ${m.text ? `<p>${m.text}</p>` : ""}
+          ${m.attach ? richCard(m.attach) : ""}
+          <span class="time">${m.time}${m.self && m.read ? '<span class="read">✓✓</span>' : ''}</span>
+          <button class="reaction-add" title="React"><i data-lucide="smile-plus" class="w-3 h-3 text-[#707070]"></i></button>`;
+
+        if (m.self) {
+          return `<div class="bubble-wrap is-self"><div class="bubble me">${inner}</div><div class="av bg-gradient-to-br from-indigo-500 to-violet-600">${KEY.user.avatar}</div></div>${reactionsHtml}`;
+        }
+        return `<div class="bubble-wrap"><div class="av bg-gradient-to-br ${m.color}">${m.initials}</div><div class="bubble them">${inner}</div></div>${reactionsHtml}`;
+      }).join("") + `
+        <div class="bubble-wrap" id="typing-row">
+          <div class="av bg-gradient-to-br from-pink-300 to-rose-500">MR</div>
+          <div class="typing"><span></span><span></span><span></span></div>
+        </div>`;
+
+      thread.addEventListener("click", e => {
+        const btn = e.target.closest("[data-toggle-transcript]");
+        if (btn) {
+          const t = btn.parentElement.querySelector("[data-transcript]");
+          if (t) t.classList.toggle("hidden");
+        }
+      });
+
+      document.getElementById("sr-row").innerHTML = `
+        <span class="sr-chip" style="background:#fafbff"><div class="kai-orb" style="width:10px;height:10px"></div>Suggested:</span>` +
+        dm.smartReplies.map(r => `<button class="sr-chip" data-sr="${r.replace(/"/g,'&quot;')}">${r}</button>`).join("");
+      document.querySelectorAll("[data-sr]").forEach(b => b.addEventListener("click", () => {
+        document.getElementById("dm-input").value = b.dataset.sr;
+        document.getElementById("dm-input").focus();
+      }));
+
+      document.getElementById("qa-grid").innerHTML = dm.quickActions.map(q => `
+        <button class="qa-tile">
+          <div class="w-7 h-7 rounded-[8px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center mb-2"><i data-lucide="${q.icon}" class="w-3.5 h-3.5"></i></div>
+          <p class="text-[11px] font-bold leading-tight">${q.label}</p>
+          <p class="text-[10px] text-[#707070] leading-[14px] mt-0.5">${q.desc}</p>
+        </button>`).join("");
+
+      // Mobile: inbox drawer
+      const inbox = document.querySelector(".dm-inbox");
+      document.getElementById("inbox-toggle")?.addEventListener("click", () => inbox?.classList.toggle("is-open"));
+      thread.addEventListener("click", () => inbox?.classList.remove("is-open"));
+
+      thread.scrollTop = thread.scrollHeight;
+
+      Layout.mount({ active: "chat", right: false });
+      App.init();
+    </script>
+  </body>
+</html>

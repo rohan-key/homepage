@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Library</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body data-page="library">
+    <main id="page" class="px-6 py-6 max-w-[1100px] mx-auto w-full flex flex-col gap-5">
+      <header class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-[24px] font-extrabold tracking-tight leading-[40px]">Library</h1>
+          <p class="text-[14px] text-[#707070] mt-1">Knowledge, threads and saved playbooks across your communities. Indexed by Kai.</p>
+        </div>
+        <div class="flex gap-2">
+          <a href="connectors.html#library" class="btn btn-ghost"><i data-lucide="plug" class="w-4 h-4"></i>Connect a source</a>
+          <button class="btn btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>New post</button>
+        </div>
+      </header>
+
+      <!-- Library connector strip -->
+      <div class="card p-4 flex flex-wrap items-center gap-4">
+        <div class="kai-orb shrink-0"></div>
+        <div class="flex-1 min-w-[240px]">
+          <p class="text-[14px] font-semibold">Library is powered by Kai's vector index.</p>
+          <p class="text-[12px] text-[#707070]">Sources connected: Slack #ai-infra · Notion (32 pages) · Google Drive (offline). <a href="connectors.html#library" class="text-[#1c39bb] underline">Manage</a></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="chip chip-green">Notion · synced 1h ago</span>
+          <span class="chip chip-amber">Drive · paused</span>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-[220px_1fr] gap-5">
+        <!-- categories -->
+        <aside>
+          <div class="card p-3">
+            <p class="text-[11px] uppercase tracking-wide text-[#707070] font-semibold px-2 mb-1">Categories</p>
+            <div id="cats" class="flex flex-col gap-0.5"></div>
+          </div>
+          <div class="card p-3 mt-3">
+            <p class="text-[11px] uppercase tracking-wide text-[#707070] font-semibold px-2 mb-1">Tags</p>
+            <div class="flex flex-wrap gap-1.5 p-2">
+              <a href="#" class="chip">postgres</a><a href="#" class="chip">agents</a>
+              <a href="#" class="chip">fundraising</a><a href="#" class="chip">hiring</a>
+              <a href="#" class="chip">vertex</a><a href="#" class="chip">mena</a>
+              <a href="#" class="chip">analytics</a><a href="#" class="chip">posthog</a>
+            </div>
+          </div>
+        </aside>
+
+        <div class="flex flex-col gap-4">
+          <!-- search -->
+          <div class="card p-3 flex items-center gap-2">
+            <i data-lucide="search" class="w-4 h-4 text-[#707070] ml-2"></i>
+            <input placeholder="Search posts, threads, docs and saved playbooks…" class="flex-1 outline-none text-[14px] py-1" />
+            <button class="btn btn-kai !py-1.5"><i data-lucide="sparkles" class="w-4 h-4"></i>Ask Kai</button>
+          </div>
+
+          <div class="flex gap-1 border-b border-[#e1e1e1] pb-3" data-tabs="#tabs">
+            <button data-tab="all" class="tab active">All</button>
+            <button data-tab="thread" class="tab">Threads</button>
+            <button data-tab="doc" class="tab">Docs</button>
+            <button data-tab="video" class="tab">Videos</button>
+          </div>
+
+          <div id="tabs">
+            <div data-panel="all" id="all" class="flex flex-col gap-3"></div>
+            <div data-panel="thread" class="hidden flex-col gap-3" id="thread"></div>
+            <div data-panel="doc" class="hidden flex-col gap-3" id="doc"></div>
+            <div data-panel="video" class="hidden flex-col gap-3" id="video"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const kindIcon = { thread: "message-square", doc: "file-text", video: "play-circle" };
+      const kindColor = { thread: "bg-[#e8ebf8] text-[#142885]", doc: "bg-[#f5f6f9] text-[#404040]", video: "bg-[#f5f6f9] text-[#404040]" };
+
+      function postCard(p) {
+        return `
+          <a href="#" class="card p-4 hover:shadow-md transition flex gap-4 items-start">
+            <div class="w-11 h-11 rounded-lg ${kindColor[p.kind]} flex items-center justify-center"><i data-lucide="${kindIcon[p.kind]}" class="w-5 h-5"></i></div>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-[15px]">${p.title}</p>
+              <p class="text-[12px] text-[#707070] mt-0.5">${p.author} · ${p.category} · ${p.when}</p>
+              <div class="flex flex-wrap gap-1.5 mt-2">${p.tags.map(t=>`<span class="chip !text-[11px] !py-0.5">#${t}</span>`).join("")}</div>
+            </div>
+            <div class="text-right text-[12px] text-[#707070] shrink-0">
+              <p>${p.reads.toLocaleString()} reads</p>
+              <p>${p.replies} replies</p>
+              <button data-save class="text-[#707070] hover:text-[#1a1a1a] mt-1"><i data-lucide="bookmark" class="w-4 h-4"></i></button>
+            </div>
+          </a>`;
+      }
+
+      // Categories
+      document.getElementById("cats").innerHTML =
+        `<a href="#" class="nav-link active">All <span class="ml-auto text-[11px] text-[#a3a3a3]">${KEY.library.posts.length}</span></a>` +
+        KEY.library.categories.map(c => `<a href="#" class="nav-link">${c.name}<span class="ml-auto text-[11px] text-[#a3a3a3]">${c.count}</span></a>`).join("");
+
+      document.getElementById("all").innerHTML = KEY.library.posts.map(postCard).join("");
+      ["thread","doc","video"].forEach(k => {
+        document.getElementById(k).innerHTML = KEY.library.posts.filter(p=>p.kind===k).map(postCard).join("") || `<div class="card p-6 text-center text-[14px] text-[#707070]">Nothing here yet.</div>`;
+      });
+
+      Layout.mount({ active: "library", right: true });
+      App.init();
+    </script>
+  </body>
+</html>

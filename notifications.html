@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Notifications</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body data-page="home">
+    <main id="page" class="px-6 py-6 max-w-[800px] mx-auto w-full flex flex-col gap-5">
+      <header class="flex items-end justify-between">
+        <div>
+          <h1 class="text-[24px] font-extrabold tracking-tight leading-[40px]">Notifications</h1>
+          <p class="text-[14px] text-[#707070] mt-1">Recent activity across Kai, jobs, and your communities.</p>
+        </div>
+        <button class="btn btn-ghost">Mark all read</button>
+      </header>
+
+      <div class="flex gap-1 border-b border-[#e1e1e1] pb-3" data-tabs="#tabs">
+        <button data-tab="all" class="tab active">All</button>
+        <button data-tab="unread" class="tab">Unread · 2</button>
+      </div>
+
+      <div id="tabs">
+        <div data-panel="all" id="all" class="card divide-y divide-[#f2f2f2]"></div>
+        <div data-panel="unread" class="hidden card divide-y divide-[#f2f2f2]" id="unread"></div>
+      </div>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      function row(n) {
+        return `
+          <a href="#" class="p-4 flex gap-3 items-start hover:bg-[#f5f6f9] ${n.unread?'bg-indigo-50/30':''}">
+            <div class="w-9 h-9 rounded-lg bg-[#eef0f3] flex items-center justify-center shrink-0"><i data-lucide="${n.icon}" class="w-4 h-4"></i></div>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-[14px]">${n.title}</p>
+              <p class="text-[13px] text-[#707070]">${n.body}</p>
+              <p class="text-[11px] text-[#a3a3a3] mt-1">${n.when}</p>
+            </div>
+            ${n.unread ? '<span class="w-2 h-2 bg-indigo-500 rounded-full mt-3"></span>' : ''}
+          </a>`;
+      }
+      document.getElementById("all").innerHTML = KEY.notifications.map(row).join("");
+      document.getElementById("unread").innerHTML = KEY.notifications.filter(n=>n.unread).map(row).join("");
+      Layout.mount({ active: "home", right: false });
+      App.init();
+    </script>
+  </body>
+</html>
