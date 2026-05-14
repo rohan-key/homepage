@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Key.ai · Home (with agents)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      /* Same premium ambient feel as index.html — this IS the home, just with agents added */
+      .ambient {
+        background:
+          radial-gradient(120% 140% at 100% 0%, rgba(28,57,187,0.12) 0%, transparent 55%),
+          radial-gradient(80% 100% at 0% 100%, rgba(20,40,133,0.08) 0%, transparent 60%),
+          linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+        border: 1px solid #e1e1e1;
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+      .live-dot { position: relative; }
+      .live-dot::after { content:""; position:absolute; inset:-3px; border-radius:999px; background: rgba(6,193,103,0.35); animation: pulse 2s ease-out infinite; }
+      @keyframes pulse { 0%{transform:scale(0.8);opacity:.6} 100%{transform:scale(1.6);opacity:0} }
+      .section-eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: #707070; }
+
+      /* ── Spotlight (same as index.html) ── */
+      .spot { position: relative; background: linear-gradient(135deg, #0c184f 0%, #142885 45%, #1c39bb 100%); border-radius: 20px; overflow: hidden; isolation: isolate; }
+      .spot-mesh { position: absolute; inset: -40%; background: radial-gradient(38% 50% at 80% 18%, rgba(99,102,241,0.7), transparent 60%), radial-gradient(50% 70% at 18% 88%, rgba(168,85,247,0.45), transparent 65%); filter: blur(60px); animation: meshDrift 22s ease-in-out infinite alternate; z-index: 0; }
+      @keyframes meshDrift { 0%{transform:translate(0,0) scale(1) rotate(0)} 50%{transform:translate(-3%,3%) scale(1.08) rotate(8deg)} 100%{transform:translate(2%,-2%) scale(0.97) rotate(-6deg)} }
+      .spot-grain { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px); background-size: 3px 3px; mix-blend-mode: overlay; z-index: 1; }
+      .spot-body-wrap { position: relative; z-index: 2; }
+
+      /* ── Agent stream — slim, compact, lives INSIDE the home (not the whole page) ── */
+      .ag-stream { display: flex; flex-direction: column; gap: 8px; }
+      .ag-row {
+        display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center;
+        padding: 12px 14px;
+        background: white; border: 1px solid #e1e1e1; border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .ag-row:hover { border-color: #1c39bb; transform: translateY(-1px); }
+      .ag-row.is-streaming { border-color: #1c39bb; background: linear-gradient(180deg, #fafbff 0%, #ffffff 30%); box-shadow: 0 0 0 4px rgba(28,57,187,0.05); }
+      .ag-row.is-needs-review { border-color: #fee2d4; background: linear-gradient(180deg, #fffaf3 0%, #ffffff 50%); }
+      .ag-row .av { width: 30px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: white; }
+      .ag-row.is-streaming .av { animation: avPulse 1.6s ease-in-out infinite; }
+      @keyframes avPulse { 0%,100%{box-shadow:0 0 0 0 rgba(28,57,187,0.4)} 50%{box-shadow:0 0 0 6px rgba(28,57,187,0)} }
+      .ag-row .stream-cursor { display: inline-block; width: 5px; height: 12px; background: #1c39bb; vertical-align: text-bottom; animation: blink 1s steps(1) infinite; margin-left:1px; }
+      @keyframes blink { 50% { opacity: 0; } }
+      .ag-pill { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 999px; }
+      .ag-pill.streaming   { background: #e8ebf8; color: #142885; }
+      .ag-pill.done        { background: #eaf6ed; color: #166c3b; }
+      .ag-pill.needs-review{ background: #fff0e9; color: #c54600; }
+
+      /* ── Inline agent builder (small, conversational, lives in the home) ── */
+      .ag-builder {
+        background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+        border: 1.5px solid #e1e1e1;
+        border-radius: 16px;
+        padding: 18px;
+      }
+      .ag-builder.is-active { border-color: #1c39bb; box-shadow: 0 0 0 4px rgba(28,57,187,0.06); }
+      .ag-builder textarea { width: 100%; min-height: 48px; max-height: 160px; resize: none; border: none; outline: none; background: transparent; font: 15px/22px "DM Sans", sans-serif; }
+      .ex-pill { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; background: white; border: 1px solid #e1e1e1; border-radius: 999px; font-size: 12px; color: #404040; cursor: pointer; transition: all 0.15s ease; }
+      .ex-pill:hover { border-color: #1c39bb; color: #142885; background: #fafbff; }
+
+      /* Agent mini card (sliver) */
+      .ag-mini {
+        background: white; border: 1px solid #e1e1e1; border-radius: 14px;
+        padding: 14px;
+        display: flex; flex-direction: column; gap: 8px;
+        transition: all 0.15s ease;
+        position: relative; overflow: hidden;
+      }
+      .ag-mini:hover { border-color: #1c39bb; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
+      .ag-mini .ico { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; }
+      .ag-mini.is-build {
+        background: repeating-linear-gradient(45deg, #fff 0 7px, #fafbff 7px 8px);
+        border-style: dashed;
+        align-items: center; justify-content: center; text-align: center;
+        cursor: pointer; color: #1c39bb;
+      }
+      .ag-mini.is-build:hover { border-color: #1c39bb; }
+
+      /* Match-bar reused */
+      .match-bar { height: 6px; border-radius: 999px; background: #f2f2f2; overflow: hidden; }
+      .match-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #1c39bb, #06c167); }
+    </style>
+  </head>
+  <body data-page="home">
+    <main id="page" class="px-6 py-6 max-w-[940px] mx-auto w-full flex flex-col gap-6">
+
+      <!-- 1. WELCOME — same warm tone as index.html, but mentions agents -->
+      <section class="ambient p-6 fade-in">
+        <div class="flex flex-wrap items-start gap-5">
+          <div class="flex-1 min-w-[260px]">
+            <p class="text-[13px] text-[#707070] font-medium flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#06c167] live-dot"></span>
+              Tuesday · evening · 3 agents working in the background
+            </p>
+            <h1 class="text-[28px] font-extrabold tracking-tight mt-1 leading-[34px]">Hey <span class="bg-gradient-to-br from-[#1c39bb] via-[#6366f1] to-[#0c184f] bg-clip-text text-transparent">Rohan</span>.</h1>
+            <p class="text-[14px] text-[#404040] mt-2 leading-[22px]">
+              Your agents handled <strong class="text-[#19191b]">47 things</strong> today —
+              <a href="#agents" class="text-[#1c39bb] font-bold hover:underline">1 needs your nod</a>,
+              the rest is done. Plus
+              <a href="opportunities.html" class="text-[#1c39bb] font-bold hover:underline">12 new jobs</a>,
+              <a href="chat.html" class="text-[#1c39bb] font-bold hover:underline">4 DMs</a>,
+              and <a href="events.html" class="text-[#1c39bb] font-bold hover:underline">tomorrow's mixer</a>.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="kai-chat.html" class="btn btn-primary"><i data-lucide="sparkles" class="w-4 h-4"></i>Continue with Kai</a>
+            <a href="#build" class="btn btn-ghost"><i data-lucide="workflow" class="w-4 h-4"></i>Build an agent</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ASK KAI — focal, same composer as the rich home (THIS is what was missing) -->
+      <section class="card p-5 fade-in">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="kai-orb"></div>
+          <div class="flex-1">
+            <p class="text-[14px] font-bold">Ask Kai</p>
+            <p class="text-[12px] text-[#707070]">Your AI for jobs, communities, mentors — and now your agent workforce.</p>
+          </div>
+          <span class="chip chip-brand">Free trial · 4d left</span>
+        </div>
+        <form data-ask-kai class="relative">
+          <textarea rows="2" placeholder="Ask Kai anything. Try: 'What did my agents do today?' or 'Build me an agent that watches Maya's posts.'"
+            class="w-full resize-none p-3 pr-24 text-[14px] leading-[20px] rounded-[12px] bg-[#f5f6f9] border border-[#e1e1e1] focus:bg-white focus:border-[#1c39bb] outline-none transition"></textarea>
+          <div class="absolute right-2 bottom-2 flex gap-1">
+            <button type="button" class="w-9 h-9 rounded-[10px] hover:bg-[#eef0f3] flex items-center justify-center" title="Voice"><i data-lucide="mic" class="w-4 h-4 text-[#707070]"></i></button>
+            <button type="submit" class="btn btn-primary !py-2"><i data-lucide="arrow-up" class="w-4 h-4"></i>Send</button>
+          </div>
+        </form>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <button data-prompt="What did my agents do today? Give me a 30-second briefing." class="chip hover:bg-[#eef0f3]"><div class="kai-orb" style="width:10px;height:10px;display:inline-block;vertical-align:middle;margin-right:4px"></div>What did my agents do today?</button>
+          <button data-prompt="Build me an agent that watches Maya's posts and pings me" class="chip hover:bg-[#eef0f3]">⚡ Build a Maya-watcher agent</button>
+          <button data-prompt="Find me senior backend roles in Dubai matching my stack" class="chip hover:bg-[#eef0f3]">Backend jobs · Dubai</button>
+          <button data-prompt="Who should I talk to this week, given my goals?" class="chip hover:bg-[#eef0f3]">Who to talk to</button>
+          <button data-prompt="Recommend 3 events I shouldn't miss this month" class="chip hover:bg-[#eef0f3]">Events to attend</button>
+        </div>
+      </section>
+
+      <!-- 3. AGENT WORKFORCE — slim strip with live status, NOT the whole page -->
+      <section id="agents" class="fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <div>
+            <p class="section-eyebrow flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#06c167] live-dot"></span>Live · your agents</p>
+            <h2 class="text-[20px] font-extrabold tracking-tight mt-1">Your AI workforce</h2>
+          </div>
+          <a href="#build" class="text-[13px] text-[#1c39bb] font-bold hover:underline">+ Build new →</a>
+        </header>
+        <div id="workforce" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+      </section>
+
+      <!-- 4. AGENT LIVE STREAM — only 3 most-recent items, with one streaming -->
+      <section class="fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <div>
+            <p class="section-eyebrow">What your agents are doing</p>
+            <h2 class="text-[20px] font-extrabold tracking-tight mt-1">Last hour · streaming</h2>
+          </div>
+          <a href="#" class="text-[13px] text-[#1c39bb] font-bold hover:underline">Full activity →</a>
+        </header>
+        <div id="ag-stream" class="ag-stream"></div>
+      </section>
+
+      <!-- 5. TODAY'S SIGNAL — same spotlight as the rich home -->
+      <section class="fade-in">
+        <header class="flex items-center justify-between mb-3">
+          <p class="section-eyebrow">Today's signal · curated by Kai</p>
+          <a href="recommendations.html" class="text-[13px] text-[#1c39bb] font-bold hover:underline">See all signals</a>
+        </header>
+        <article class="spot p-7 md:p-8">
+          <div class="spot-mesh"></div>
+          <div class="spot-grain"></div>
+          <div class="spot-body-wrap">
+            <div class="flex items-center gap-2 mb-3 flex-wrap">
+              <span class="chip" style="background:rgba(255,255,255,0.10);color:white;border:1px solid rgba(255,255,255,0.15)">Live · 2m ago</span>
+              <span class="chip" style="background:rgba(255,255,255,0.10);color:white;border:1px solid rgba(255,255,255,0.15)">96% match</span>
+            </div>
+            <h2 class="text-[26px] md:text-[30px] font-extrabold tracking-tight leading-[1.1] text-white max-w-[640px]">Acme AI is hiring a senior backend engineer — and Maya can intro you.</h2>
+            <p class="text-[14px] text-white/75 mt-3 max-w-[580px] leading-[22px]">96% skill match. Maya R. personally knows their CTO. Posted 2h ago, 4 AI Builders members applied — being early matters.</p>
+            <p class="text-[13px] text-white/85 mt-4 italic border-l-2 border-violet-300/50 pl-3 max-w-[520px]">"Picked this over 11 other roles because of mutual-intro strength + perfect stack overlap + fresh velocity."<br/><span class="not-italic text-[10px] text-white/55 font-bold uppercase tracking-wider mt-1 block">Kai · daily pick</span></p>
+            <div class="flex flex-wrap gap-2 mt-5">
+              <a href="opportunity-detail.html" class="btn bg-white text-[#142885] font-bold hover:shadow-[0_0_24px_rgba(255,255,255,0.4)] transition">Open & draft outreach <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+              <a href="kai-chat.html?q=Why+did+you+pick+the+Acme+role+over+the+Stripe+one%3F" class="btn bg-white/10 text-white border border-white/15 backdrop-blur hover:bg-white/20"><i data-lucide="sparkles" class="w-4 h-4"></i>Why this, not Stripe?</a>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 6. FOR YOU — mixed signals (jobs + people + events) — same as rich home -->
+      <section class="fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <div>
+            <p class="section-eyebrow">For you · today</p>
+            <h2 class="text-[20px] font-extrabold tracking-tight mt-1">Mixed signals Kai surfaced</h2>
+          </div>
+          <a href="recommendations.html" class="text-[13px] text-[#1c39bb] font-bold hover:underline">See all</a>
+        </header>
+        <div id="foryou" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- 7. INLINE AGENT BUILDER — conversational, NOT a separate dashboard -->
+      <section id="build" class="fade-in">
+        <header class="mb-3">
+          <p class="section-eyebrow">Build something Kai will run for you</p>
+          <h2 class="text-[20px] font-extrabold tracking-tight mt-1">Describe an agent in one sentence</h2>
+        </header>
+        <div class="ag-builder">
+          <div class="flex items-start gap-3 mb-2">
+            <div class="kai-orb shrink-0" style="width:24px;height:24px"></div>
+            <textarea id="builder" placeholder="When a job above 90% match shows up in #jobs, draft an intro request to my best mutual…"></textarea>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-[#f2f2f2]">
+            <div class="flex flex-wrap gap-1.5" id="ex-pills"></div>
+            <button id="build-btn" class="btn btn-primary !py-1.5 !text-[12px] shrink-0 ml-2"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>Build it</button>
+          </div>
+        </div>
+        <div id="spec-zone" class="mt-3"></div>
+      </section>
+
+      <!-- 8. CONTINUE WITH KAI — recent threads, same as rich home -->
+      <section class="card p-5 fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <h2 class="text-[20px] font-extrabold tracking-tight">Continue with Kai</h2>
+          <a href="kai-chat.html" class="text-[13px] text-[#1c39bb] font-bold hover:underline">Open Kai →</a>
+        </header>
+        <div id="convos" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- 9. COMMUNITIES YOU MAY LOVE — same as rich home -->
+      <section class="fade-in">
+        <header class="flex items-end justify-between mb-3">
+          <div>
+            <p class="section-eyebrow">Communities</p>
+            <h2 class="text-[20px] font-extrabold tracking-tight mt-1">You may love these</h2>
+          </div>
+          <a href="communities.html" class="text-[13px] text-[#1c39bb] font-bold hover:underline">Browse all →</a>
+        </header>
+        <div id="communities" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- 10. PREMIUM upgrade banner -->
+      <section class="fade-in rounded-[16px] p-6 text-white relative overflow-hidden" style="background: linear-gradient(135deg, #1c39bb 0%, #0c184f 100%);">
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="flex flex-wrap items-center gap-6 relative">
+          <div class="flex-1 min-w-[260px]">
+            <p class="text-[12px] uppercase tracking-wider text-white/70 font-bold">Free plan · 4 days of Kai trial left</p>
+            <h3 class="text-[24px] font-extrabold tracking-tight leading-[28px] mt-2">Unlock Kai + unlimited agents.</h3>
+            <p class="text-[13px] text-white/80 mt-2 max-w-[480px] leading-[18px]">Pro = unlimited Kai chat, 5,000 AI credits, and unlimited agents that run on your behalf.</p>
+          </div>
+          <a href="premium.html" class="btn bg-white text-[#0c184f] hover:bg-gray-100 font-bold">See plans <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+        </div>
+      </section>
+
+      <!-- Persona switcher -->
+      <section class="border-t border-[#e1e1e1] pt-5 mt-2">
+        <p class="section-eyebrow text-center mb-3">Preview as a different user</p>
+        <div id="persona-switch" class="grid grid-cols-2 md:grid-cols-5 gap-2"></div>
+      </section>
+
+      <footer class="text-center text-[11px] text-[#a3a3a3] py-4">
+        Key Design System 3.0 · home with agents woven in
+      </footer>
+    </main>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/layout.js"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      const aw = KEY.agentWorkforce;
+
+      // ── Workforce mini cards (4-up, same width as For-you grid) ──
+      function renderWorkforce() {
+        const cards = aw.agents.slice(0, 3).map(a => {
+          const isPaused = a.status === "paused";
+          return `<div class="ag-mini">
+            <div class="flex items-center justify-between">
+              <div class="ico bg-gradient-to-br ${a.gradient}"><i data-lucide="${a.icon}" class="w-4 h-4"></i></div>
+              <span class="text-[9px] uppercase font-bold tracking-wider text-[#a3a3a3]">${isPaused?'paused':a.autonomy}</span>
+            </div>
+            <p class="text-[13px] font-extrabold leading-tight">${a.name}</p>
+            <p class="text-[11px] text-[#707070] leading-[14px] line-clamp-2">${a.oneLiner}</p>
+            <div class="flex items-baseline gap-1.5 text-[11px] text-[#707070] mt-auto pt-2 border-t border-[#f2f2f2]">
+              <span class="text-[15px] font-extrabold text-[#19191b] tabular-nums">${a.runsToday}</span>today
+              <span class="text-[#a3a3a3] ml-auto">${a.lastRun}</span>
+            </div>
+          </div>`;
+        }).join("") + `
+          <div class="ag-mini is-build" onclick="document.getElementById('builder').focus()">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+            <p class="text-[13px] font-bold">Build a new agent</p>
+            <p class="text-[10px] text-[#707070]">Describe in 1 sentence</p>
+          </div>`;
+        document.getElementById("workforce").innerHTML = cards;
+      }
+
+      // ── Agent stream — only top 3, with type-in on streaming item ──
+      function renderStream() {
+        const top3 = aw.liveStream.slice(0, 3);
+        const labels = { streaming: "thinking…", done: "done", "needs-review": "needs review" };
+        document.getElementById("ag-stream").innerHTML = top3.map(s => `
+          <div class="ag-row is-${s.status}">
+            <div class="av bg-gradient-to-br ${s.agentColor}"><i data-lucide="${s.agentIcon}" class="w-3.5 h-3.5"></i></div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 text-[11px] text-[#707070] mb-0.5"><strong class="text-[#19191b]">${s.agent}</strong><span class="ag-pill ${s.status}">${labels[s.status]}</span><span>· ${s.when}</span></div>
+              <div class="text-[13px] font-bold text-[#19191b] truncate">${s.title}</div>
+              ${s.status === "streaming" && s.streamText ? `<div class="text-[12px] text-[#404040] mt-1 leading-[16px]" data-stream-into="1"><span class="streamed"></span><span class="stream-cursor"></span></div>` : ""}
+            </div>
+            <div class="flex gap-1 shrink-0">
+              ${(s.actions || []).slice(0,1).map(a => `<button class="btn ${a.primary?'btn-primary':'btn-ghost'} !py-1 !px-2.5 !text-[11px]"><i data-lucide="${a.icon}" class="w-3 h-3"></i>${a.label}</button>`).join("")}
+            </div>
+          </div>`).join("");
+
+        // Type-in for the streaming item (first one)
+        const streamingEl = document.querySelector("[data-stream-into]");
+        if (streamingEl) {
+          const target = aw.liveStream[0].streamText;
+          const slot = streamingEl.querySelector(".streamed");
+          let i = 0;
+          const tick = () => { i += Math.max(1, Math.round(target.length / 200)); slot.textContent = target.slice(0, i); if (i < target.length) setTimeout(tick, 22); };
+          setTimeout(tick, 400);
+        }
+      }
+
+      // ── For-you feed (same as index.html) ──
+      function renderForYou() {
+        const kindLabel = { opportunity: "Job", person: "People", event: "Event" };
+        const kindIcon  = { opportunity: "briefcase", person: "user", event: "calendar" };
+        document.getElementById("foryou").innerHTML = KEY.forYouFeed.slice(0,3).map(item => `
+          <a href="${item.href}" class="card p-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-px transition flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="chip chip-brand">${kindLabel[item.kind]}</span>
+              <span class="text-[16px] font-extrabold tabular-nums">${item.match}%</span>
+            </div>
+            <div class="w-10 h-10 rounded-[10px] bg-[#f5f6f9] text-[#404040] flex items-center justify-center"><i data-lucide="${kindIcon[item.kind]}" class="w-5 h-5"></i></div>
+            <div class="flex-1">
+              <p class="font-bold text-[14px] leading-tight">${item.title}</p>
+              <p class="text-[12px] text-[#707070] mt-1">${item.meta}</p>
+            </div>
+            <p class="text-[12px] text-[#404040] flex items-start gap-1.5 leading-[16px]"><i data-lucide="sparkles" class="w-3 h-3 text-[#1c39bb] mt-0.5 shrink-0"></i>${item.reason}</p>
+          </a>`).join("");
+      }
+
+      // ── Inline builder ──
+      function renderBuilder() {
+        document.getElementById("ex-pills").innerHTML = aw.builderExamples.slice(0, 3).map(e => `<button class="ex-pill" data-ex="${e.replace(/"/g,'&quot;')}">${e.length > 50 ? e.slice(0, 50)+'…' : e}</button>`).join("");
+        document.querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => {
+          document.getElementById("builder").value = b.dataset.ex;
+          document.getElementById("builder").focus();
+        }));
+      }
+      function streamSpec() {
+        const spec = aw.builderPreview;
+        const zone = document.getElementById("spec-zone");
+        zone.innerHTML = `
+          <div class="card p-5" style="border:1.5px solid #1c39bb;box-shadow:0 0 0 4px rgba(28,57,187,0.08)">
+            <p class="text-[10px] uppercase tracking-wider text-[#1c39bb] font-bold mb-3 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3 h-3"></i>Kai is wiring this…</p>
+            <div class="flex items-center gap-2 mb-3 pb-3 border-b border-[#f2f2f2]">
+              <div class="w-9 h-9 rounded-[10px] bg-gradient-to-br ${spec.gradient} flex items-center justify-center text-white"><i data-lucide="${spec.icon}" class="w-4 h-4"></i></div>
+              <p class="text-[15px] font-extrabold">${spec.name}</p>
+            </div>
+            <div id="spec-rows" class="grid grid-cols-1 md:grid-cols-2 gap-x-6"></div>
+            <div class="flex gap-2 mt-4 pt-3 border-t border-[#f2f2f2]">
+              <button class="btn btn-primary !py-1.5 !text-[12px]"><i data-lucide="play" class="w-3.5 h-3.5"></i>Deploy this agent</button>
+              <button class="btn btn-ghost !py-1.5 !text-[12px]">Tweak first</button>
+            </div>
+          </div>`;
+        const rows = [
+          ["Trigger",   spec.trigger],
+          ["Filter",    spec.filter],
+          ["Action",    spec.action],
+          ["Autonomy",  spec.autonomy],
+          ["Sources",   spec.sources.join(", ")],
+          ["Frequency", spec.runEvery],
+        ];
+        const slot = document.getElementById("spec-rows");
+        rows.forEach(([k, v], i) => setTimeout(() => {
+          const row = document.createElement("div");
+          row.className = "py-2 text-[12px]";
+          row.style.borderBottom = "1px dashed #f2f2f2";
+          row.innerHTML = `<span class="text-[10px] text-[#707070] uppercase tracking-wider font-bold block mb-0.5">${k}</span><span class="text-[#19191b]">${v}</span>`;
+          slot.appendChild(row);
+        }, 200 + i * 200));
+      }
+      document.getElementById("build-btn").addEventListener("click", streamSpec);
+
+      // ── Continue with Kai (same as rich home) ──
+      function renderConvos() {
+        document.getElementById("convos").innerHTML = KEY.conversations.slice(0, 4).map(c => `
+          <a href="kai-chat.html?c=${c.id}" class="card p-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-px transition flex gap-3 items-start">
+            <div class="kai-orb shrink-0" style="width:32px;height:32px"></div>
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-[13px] truncate">${c.title}</p>
+              <p class="text-[12px] text-[#707070] truncate">${c.snippet}</p>
+              <p class="text-[10px] text-[#a3a3a3] mt-1">${c.messages} msgs · ${c.when}</p>
+            </div>
+          </a>`).join("");
+      }
+
+      // ── Communities ──
+      function renderCommunities() {
+        document.getElementById("communities").innerHTML = KEY.communities.filter(c=>!c.joined).slice(0,4).map(c => `
+          <a href="community-detail.html" class="card p-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] transition flex gap-4 items-start">
+            <div class="w-12 h-12 rounded-[10px] bg-[#e8ebf8] text-[#142885] flex items-center justify-center font-extrabold text-[18px]">${c.name[0]}</div>
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-[14px]">${c.name}</p>
+              <p class="text-[12px] text-[#707070]">${c.members.toLocaleString()} members · ${c.activity} · ${c.mutual} mutual</p>
+              <div class="flex flex-wrap gap-1.5 mt-2">${c.tags.slice(0,3).map(t=>`<span class="chip !py-0.5 !text-[11px]">${t}</span>`).join("")}</div>
+            </div>
+            <button class="btn btn-primary !py-1.5 !px-3 !text-[12px]">Join</button>
+          </a>`).join("");
+      }
+
+      // Persona switcher
+      document.getElementById("persona-switch").innerHTML = KEY.personas.map(p => `
+        <a href="${p.href}" class="card p-3 hover:shadow-md transition flex flex-col gap-0.5 ${p.id==='agent'?'ring-2 ring-[#1c39bb]':''}">
+          <p class="text-[12px] font-extrabold leading-tight">${p.label}</p>
+          <p class="text-[10px] text-[#707070] leading-[14px]">${p.sub}</p>
+        </a>`).join("");
+
+      // Init all
+      renderWorkforce();
+      renderStream();
+      renderForYou();
+      renderBuilder();
+      renderConvos();
+      renderCommunities();
+
+      Layout.mount({ active: "home", right: true });
+      App.init();
+    </script>
+  </body>
+</html>

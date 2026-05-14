@@ -503,14 +503,245 @@ window.KEY = {
     ],
   },
 
+  // ── Agent workforce — index-agent.html ────────────────────────
+  // Personalized agents that run on the user's behalf. Three Key-shipped defaults
+  // (Community / Event / Relationship Manager) + visual workflow builder + marketplace.
+  agentWorkforce: {
+    todayCount: 47,
+    timeSaved: "3h 24m",
+    activeCount: 3,
+    pausedCount: 1,
+
+    // ── Live stream: rich, expandable agent activity (timeline-first UX) ──
+    // Each entry is one "thought" or action. Kai-style — visible reasoning + outputs.
+    liveStream: [
+      {
+        id: "s1", agent: "Relationship Mgr", agentIcon: "handshake", agentColor: "from-[#ec4899] to-[#a855f7]",
+        status: "streaming",   // streaming | needs-review | done | failed | thinking
+        when: "just now",
+        title: "Drafting a check-in for Maya R.",
+        // Text that "types in" character by character on this item
+        streamText: "Maya, it's been about two weeks. I noticed you opened a seed round at LedgerLoop — congrats. Quick one: I'm interviewing at Acme AI next week (the role you flagged). Worth grabbing 20 min before that to compare notes? Free Tue or Thu evening Dubai time.",
+        sources: ["last DM 14d ago", "her #founders post 2d ago", "your saved Acme thread"],
+        actions: [{ label: "Approve & send", primary: true, icon: "send" }, { label: "Refine tone", icon: "wand-2" }, { label: "Cancel", icon: "x" }],
+      },
+      {
+        id: "s2", agent: "Community Agent", agentIcon: "users", agentColor: "from-[#1c39bb] to-[#142885]",
+        status: "done",
+        when: "5m ago",
+        title: "Summarized #ai-infra · 18 unread → 3 you should read",
+        details: [
+          "**Aarav K.** posted a benchmark of Qdrant vs pgvector at 12K members — Qdrant wins on p99 latency",
+          "**Wen S.** open-sourced their LLM router — 50ms p99 in 1 vCPU. Relevant to your Acme interview prep",
+          "**Maya R.** asked: what's everyone using for agent eval? 11 replies, mostly Braintrust + custom golden-set",
+        ],
+        sources: ["18 messages in #ai-infra · last 24h"],
+        actions: [{ label: "Open #ai-infra", icon: "arrow-up-right" }, { label: "Save summary", icon: "bookmark" }],
+      },
+      {
+        id: "s3", agent: "Event Agent", agentIcon: "calendar", agentColor: "from-[#f59e0b] to-[#c54600]",
+        status: "done",
+        when: "12m ago",
+        title: "RSVP'd you to AI Founders Mixer · Tue 6 PM",
+        details: ["96% relevance match · 3 of your DMs are going · Maya is co-hosting · 1.2km from your office"],
+        sources: ["your calendar (no conflict)", "your interest in 'in-person mixers'"],
+        actions: [{ label: "View event", icon: "arrow-up-right" }, { label: "Add Loom intro to brief", icon: "video" }],
+        handoff: "rel-mgr-followup", // hands off to Relationship Mgr after the event
+      },
+      {
+        id: "s4", agent: "Community Agent", agentIcon: "users", agentColor: "from-[#1c39bb] to-[#142885]",
+        status: "needs-review",
+        when: "27m ago",
+        title: "Filtered 12 #jobs posts · 1 above your match threshold",
+        details: ["**Senior Backend Engineer · Acme AI** — 96% match · Maya R. can intro · posted 2h ago"],
+        actions: [{ label: "Open job", primary: true, icon: "briefcase" }, { label: "Skip", icon: "x" }],
+      },
+      {
+        id: "s5", agent: "Relationship Mgr", agentIcon: "handshake", agentColor: "from-[#ec4899] to-[#a855f7]",
+        status: "done",
+        when: "1h ago",
+        title: "Logged your call with Aarav K. · pulled 3 action items",
+        details: [
+          "Action: send him your PostHog event taxonomy doc · due Friday",
+          "Action: intro him to Stripe's Sasha for the platform-eng role · due Monday",
+          "Note: he's hiring 2 staff engineers · keep on radar",
+        ],
+        sources: ["calendar event 'Aarav 1:1'", "your meeting notes (Granola)"],
+      },
+      {
+        id: "s6", agent: "Community Agent", agentIcon: "users", agentColor: "from-[#1c39bb] to-[#142885]",
+        status: "failed",
+        when: "3h ago",
+        title: "Tried to alert you about @rohan in #leadership",
+        details: ["Slack source disconnected · re-auth needed"],
+        actions: [{ label: "Reconnect Slack", primary: true, icon: "plug" }],
+      },
+    ],
+
+    // ── Conversational agent builder examples (Lindy / v0 style) ──
+    builderExamples: [
+      "When Maya posts in any community, ping me with her message",
+      "Every Friday at 5pm, draft a recap of what I shipped this week",
+      "If a job above 90% match shows up, draft an intro request to my best mutual",
+      "When my calendar shows an investor meeting, prep a research brief 24h before",
+      "Summarize my entire inbox into 5 bullets every morning at 8am",
+    ],
+
+    // Sample agent that Kai builds when user describes something — renders in builder preview
+    builderPreview: {
+      name: "Maya Watcher",
+      icon: "eye",
+      gradient: "from-[#ec4899] to-[#a855f7]",
+      trigger: "Any post by Maya Reddy in any community I'm in",
+      filter: "All posts (no filter)",
+      action: "Notify me + draft a reply in your tone",
+      autonomy: "suggest",
+      sources: ["AI Builders", "Founders MENA"],
+      runEvery: "real-time",
+    },
+
+    liveTicker: [
+      { agent: "Relationship Mgr", icon: "handshake",  action: "Drafted check-in for Maya R. — last contact 2w ago",   when: "2m",  status: "needs-review" },
+      { agent: "Community Agent",  icon: "users",       action: "Summarized #ai-infra · 18 unread → 3 you should read",  when: "5m",  status: "done" },
+      { agent: "Event Agent",      icon: "calendar",    action: "RSVP'd you to AI Founders Mixer (96% relevance)",       when: "12m", status: "done" },
+      { agent: "Community Agent",  icon: "users",       action: "Filtered 12 #jobs posts → 2 above your match threshold", when: "27m", status: "done" },
+      { agent: "Relationship Mgr", icon: "handshake",   action: "Logged your call with Aarav K. · pulled 3 action items",when: "1h",  status: "done" },
+      { agent: "Event Agent",      icon: "calendar",    action: "Declined 4 low-relevance event invites",                when: "2h",  status: "done" },
+    ],
+
+    // The 3 Key-shipped default agents
+    agents: [
+      {
+        id: "community",
+        name: "Community Agent",
+        icon: "users",
+        gradient: "from-[#1c39bb] to-[#142885]",
+        status: "active",
+        autonomy: "auto",      // auto | suggest | review
+        oneLiner: "Watches your communities so you don't have to.",
+        triggers: ["New post in joined channels", "@mentions of you", "Milestone events"],
+        actions: ["Summarize unread", "Alert on mentions", "Draft replies for review", "Filter low-signal channels"],
+        sources: ["AI Builders", "NestJS Architects", "Founders MENA"],
+        runsToday: 27,
+        runsTotal: 1240,
+        lastRun: "5m ago",
+        lastResult: "Summarized #ai-infra · 18 unread → 3 you should read",
+        insight: "Read 247 posts on your behalf this week",
+      },
+      {
+        id: "event",
+        name: "Event Agent",
+        icon: "calendar",
+        gradient: "from-[#f59e0b] to-[#c54600]",
+        status: "active",
+        autonomy: "review",
+        oneLiner: "Picks the 2 events worth your time. Skips the 12 that aren't.",
+        triggers: ["New event invite", "24h before an event", "Day after an event"],
+        actions: ["Score relevance", "RSVP if >90% match", "Brief you with attendees + agenda", "Schedule follow-up reminders"],
+        sources: ["Calendar (Google)", "Community events", "DM event invites"],
+        runsToday: 5,
+        runsTotal: 142,
+        lastRun: "12m ago",
+        lastResult: "RSVP'd you to AI Founders Mixer (96% relevance)",
+        insight: "Filtered 14 events this week, you attended 2",
+      },
+      {
+        id: "relationship",
+        name: "Relationship Manager",
+        icon: "handshake",
+        gradient: "from-[#ec4899] to-[#a855f7]",
+        status: "active",
+        autonomy: "suggest",
+        oneLiner: "Remembers everyone you meet. Tells you when to reach out.",
+        triggers: ["Time since last contact > threshold", "Conversation context update", "Network signal change"],
+        actions: ["Suggest who to reach out to", "Draft warm intros", "Log meetings + action items", "Birthday + milestone reminders"],
+        sources: ["Inbox + DMs", "Calendar meetings", "Community interactions"],
+        runsToday: 12,
+        runsTotal: 387,
+        lastRun: "2m ago",
+        lastResult: "Drafted check-in for Maya R. — last contact 2w ago",
+        insight: "Tracking 47 active relationships · 3 reminders sent today",
+      },
+      {
+        id: "kai-paused",
+        name: "Kai Trip Planner",
+        icon: "plane",
+        gradient: "from-gray-300 to-gray-500",
+        status: "paused",
+        autonomy: "suggest",
+        oneLiner: "When you mention travel, surfaces events + people in that city.",
+        triggers: ["Travel mentioned in chat", "Calendar event in another city"],
+        actions: ["Find events in destination", "List network in that city", "Suggest meetups"],
+        sources: ["Calendar", "Inbox"],
+        runsToday: 0,
+        runsTotal: 23,
+        lastRun: "11d ago · paused",
+        lastResult: "Paused — re-enable when planning a trip",
+        insight: "Resumes when you mention travel",
+      },
+    ],
+
+    // Featured workflow — n8n-style visual nodes (positioned via grid coords)
+    featuredWorkflow: {
+      name: "Job intro pipeline",
+      description: "When a job posts in #jobs that matches your stack, draft a warm-intro request to a network connection.",
+      runsThisWeek: 4,
+      lastRun: "2h ago · success",
+      nodes: [
+        { id: "trigger",   type: "trigger",   icon: "zap",          label: "When new post in #jobs",     col: 1, row: 1, output: "" },
+        { id: "filter",    type: "condition", icon: "filter",       label: "Skill match > 90%",          col: 2, row: 1, output: "passes 1 of 6 today" },
+        { id: "lookup",    type: "kai",       icon: "user-search",  label: "Find best intro path",       col: 3, row: 1, output: "Maya R. → Acme CTO" },
+        { id: "draft",     type: "kai",       icon: "edit-3",       label: "Draft intro message",        col: 4, row: 1, output: "draft ready" },
+        { id: "approve",   type: "approval",  icon: "check-circle", label: "Wait for your approval",     col: 4, row: 2, output: "in your inbox" },
+        { id: "notify",    type: "notify",    icon: "bell",         label: "Send via Key DM",            col: 5, row: 1, output: "ready to send" },
+      ],
+      connections: [
+        ["trigger", "filter"], ["filter", "lookup"], ["lookup", "draft"], ["draft", "approve"], ["approve", "notify"],
+      ],
+    },
+
+    // Recent runs across all agents
+    recentRuns: [
+      { agent: "Relationship Mgr", task: "Draft check-in to Maya R.",                   status: "needs-review", when: "2m ago",   duration: "1.4s" },
+      { agent: "Community Agent",  task: "Summarize #ai-infra unread",                 status: "completed",    when: "5m ago",   duration: "2.1s" },
+      { agent: "Event Agent",      task: "RSVP AI Founders Mixer",                      status: "completed",    when: "12m ago",  duration: "0.8s" },
+      { agent: "Community Agent",  task: "Filter #jobs · skill match",                  status: "completed",    when: "27m ago",  duration: "3.2s" },
+      { agent: "Relationship Mgr", task: "Log call with Aarav K.",                      status: "completed",    when: "1h ago",   duration: "1.9s" },
+      { agent: "Event Agent",      task: "Decline low-relevance invites · 4 events",    status: "completed",    when: "2h ago",   duration: "0.6s" },
+      { agent: "Community Agent",  task: "Alert · @rohan in #leadership",                status: "failed",       when: "3h ago",   duration: "—",   error: "Slack source disconnected" },
+    ],
+
+    // Marketplace — community-made + Key-recommended
+    marketplace: [
+      { id: "job-hunter",   name: "Job Hunter",        icon: "briefcase",       desc: "Scans every #jobs channel you're in for roles above your match threshold + drafts the intro.", installs: "12.4k", by: "Key official",  hue: "from-indigo-100 to-blue-100" },
+      { id: "daily-brief",  name: "Daily Briefing",    icon: "sun",             desc: "Sends you a morning brief: what changed in your communities, your schedule, top 3 priorities.", installs: "8.2k", by: "Key official",  hue: "from-amber-100 to-rose-100" },
+      { id: "investor-rec", name: "Investor Research", icon: "search",          desc: "Before any meeting tagged 'investor', pulls their recent investments, thesis, and mutual intros.", installs: "5.6k", by: "Maya R.",       hue: "from-violet-100 to-pink-100" },
+      { id: "hiring",       name: "Hiring Pipeline",   icon: "users-round",     desc: "Tracks candidates across stages, drafts follow-ups, schedules interviews from your inbox.", installs: "3.1k", by: "Aarav K.",      hue: "from-emerald-100 to-teal-100" },
+      { id: "newsletter",   name: "Newsletter Curator", icon: "newspaper",      desc: "Drafts your weekly newsletter from what you read + posted across communities.", installs: "2.8k", by: "Leila H.",      hue: "from-rose-100 to-amber-100" },
+      { id: "founder-ops",  name: "Founder Ops",       icon: "rocket",          desc: "Standing reports: pipeline, fundraising, hiring, runway. Generated from your tools.", installs: "1.9k", by: "Founders MENA", hue: "from-blue-100 to-indigo-100" },
+    ],
+
+    // Insights / analytics for the workforce as a whole
+    insights: {
+      tasksWeek: 247,
+      tasksTrend: "+18% vs last week",
+      timeSavedWeek: "16h 12m",
+      autoActions: 218,         // ran without your input
+      reviewActions: 22,        // waiting on you
+      acceptanceRate: 91,       // % of suggestions you accepted
+    },
+  },
+
   // ── Persona variants — different user states for the home page ──
   // Why: the rich home only shows the "power user" case. Real product needs to look great
   // for the new user, the event-only attendee, and the one-community light user too.
   personas: [
-    { id: "rich",      label: "Power user",      sub: "rich data · multi-community", href: "index.html" },
-    { id: "light",     label: "One community",   sub: "joined 1 community · 3 days in", href: "index-one-community.html" },
-    { id: "event",     label: "Event-only",      sub: "RSVP'd a single event · no community yet", href: "index-event-only.html" },
-    { id: "new",       label: "Brand new",       sub: "just signed up · no data yet",     href: "index-new-user.html" },
+    { id: "rich",        label: "Power user",     sub: "rich data · multi-community",                  href: "index.html" },
+    { id: "agent",       label: "Agent home",     sub: "AI workforce · workflow builder",              href: "index-agent.html" },
+    { id: "minimalist",  label: "Minimalist",     sub: "least info · calm · Cron / Linear vibe",       href: "index-minimalist.html" },
+    { id: "light",       label: "One community",  sub: "joined 1 community · 3 days in",               href: "index-one-community.html" },
+    { id: "event",       label: "Event-only",     sub: "RSVP'd a single event · no community yet",     href: "index-event-only.html" },
+    { id: "new",         label: "Brand new",      sub: "just signed up · no data yet",                 href: "index-new-user.html" },
   ],
 
   // EVENT-ONLY persona (Sasha just RSVP'd to AI Summit, no community joined, no Kai chats)
